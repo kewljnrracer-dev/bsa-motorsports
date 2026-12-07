@@ -41,15 +41,15 @@ nav{display:flex;gap:2px;align-items:center;flex:1}.nav-link{border:0;background
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 145px;
+  min-height: 95px;
   overflow: hidden;
 }
 
 .formula-car img {
   display: block;
   width: 100%;
-  max-width: 260px;
-  height: 145px;
+  max-width: 160px;
+  height: 85px;
   object-fit: contain;
   filter: drop-shadow(0 0 8px rgba(255, 35, 35, 0.85))
           drop-shadow(0 0 20px rgba(255, 0, 0, 0.55));

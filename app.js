@@ -1,94 +1,620 @@
-const KEY = "stockCarLeagueStarter_v1";
-const initial = {
-  leagueName:"BSA MOTORSPORTS", season:2026,
-  drivers:[
-    {id:1,name:"Alex Turner",number:"247",team:"Turner Motorsport",formula:"National Bangers",town:"Belfast"},
-    {id:2,name:"Jamie Wilson",number:"18",team:"JW Racing",formula:"ProStocks",town:"Derry"},
-    {id:3,name:"Morgan Reid",number:"63",team:"Reid Racing",formula:"Stockrods",town:"Antrim"},
-    {id:4,name:"Sam Campbell",number:"105",team:"Campbell Autosport",formula:"Saloon Stockcars",town:"Lisburn"}
-  ],
-  events:[
-    {id:1,name:"Season Opener",date:"2026-04-18",venue:"The Raceway"},
-    {id:2,name:"Spring Trophy",date:"2026-05-09",venue:"The Raceway"}
-  ],
-  results:[
-    {id:1,event:1,driver:1,position:1},{id:2,event:1,driver:2,position:2},{id:3,event:1,driver:3,position:3},
-    {id:4,event:2,driver:2,position:1},{id:5,event:2,driver:1,position:2},{id:6,event:2,driver:4,position:3}
-  ],
-  photos:[],
-  rivalries:[],
-  news:[]
+
+const SUPABASE_URL = "https://mssqhqaahrcszafupllb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_g3Dp_Bfg2qzo3FoD9m8kDw_WKLYqMfM";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const FORMULAS = [
+  "National Bangers",
+  "ProStocks",
+  "Stockrods",
+  "Saloon Stockcars"
+];
+
+let data = {
+  drivers: [],
+  events: [],
+  results: [],
+  rivalries: [],
+  photos: [],
+  news: []
 };
-let data;
-try { data = JSON.parse(localStorage.getItem(KEY)) || structuredClone(initial); } catch { data = structuredClone(initial); }
-data.rivalries ||= []; data.news ||= []; data.photos ||= [];
-const pointsFor = p => p===1?25:p===2?22:p===3?20:p===4?18:p===5?16:Math.max(0,15-(p-6));
-const save = () => localStorage.setItem(KEY,JSON.stringify(data));
-const $ = s => document.querySelector(s);
-const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const driver = id => data.drivers.find(d=>d.id===Number(id));
-const event = id => data.events.find(e=>e.id===Number(id));
-function standings(){
-  return data.drivers.map(d=>{
-    const rs=data.results.filter(r=>r.driver===d.id);
-    return {...d,starts:rs.length,wins:rs.filter(r=>r.position===1).length,points:rs.reduce((s,r)=>s+pointsFor(Number(r.position)),0)};
-  }).sort((a,b)=>b.points-a.points||b.wins-a.wins||a.name.localeCompare(b.name));
+
+let currentFormula = "";
+
+const $ = (id) => document.getElementById(id);
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
 }
-function show(view){
-  document.querySelectorAll(".page-section").forEach(s=>s.classList.add("hidden"));
-  $("#view-"+view).classList.remove("hidden");
-  document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
-  $("#main-nav").classList.remove("open");
-  window.scrollTo({top:0,behavior:"smooth"});
+
+function pointsFor(position) {
+  if (position === 1) return 25;
+  if (position === 2) return 22;
+  if (position === 3) return 20;
+  if (position === 4) return 18;
+  if (position === 5) return 16;
+  return Math.max(0, 15 - (position - 6));
 }
-document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
-document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.go)));
-$("#menu-toggle").addEventListener("click",()=>$("#main-nav").classList.toggle("open"));
-function render(){
-  $("#league-name").textContent=data.leagueName.toUpperCase();
-  $("#footer-name").textContent=data.leagueName.toUpperCase();
-  $("#season-label").textContent=data.season+" SEASON";
-  $("#stat-drivers").textContent=data.drivers.length;
-  $("#stat-races").textContent=data.events.length;
-  const table=standings();
-  $("#stat-leader").textContent=table[0]?.name.split(" ")[0]||"—";
-  $("#home-top-three").innerHTML=table.slice(0,3).map((d,i)=>`<div class="podium-row"><span class="rank">0${i+1}</span><div><b>${esc(d.name)}</b><small>CAR #${esc(d.number)} · ${esc(d.team||"Independent")}</small></div><strong>${d.points} PTS</strong></div>`).join("")||'<div class="empty">Add drivers and results to see the championship.</div>';
-  const q=($("#driver-search")?.value||"").toLowerCase();
-  const chosenFormula=$("#formula-filter")?.value||"";
-  const filtered=data.drivers.filter(d=>(!chosenFormula||d.formula===chosenFormula)&&(d.name+" "+d.number+" "+d.team).toLowerCase().includes(q));
-  $("#driver-count").textContent=filtered.length+" DRIVERS";
-  $("#drivers-grid").innerHTML=filtered.map(d=>{const s=table.find(x=>x.id===d.id);return `<article class="driver-card"><div class="driver-points"><b>${s?.points||0}</b><small>POINTS</small></div><div class="driver-number">#${esc(d.number)}</div><h3>${esc(d.name)}</h3><p>${esc(d.team||"Independent driver")}</p><p>${esc(d.town||"")}</p><span class="formula-tag">${esc(d.formula||"Formula not set")}</span></article>`}).join("")||'<div class="empty">No drivers found. Add drivers in Admin.</div>';
-  $("#standings-body").innerHTML=table.map((d,i)=>`<tr><td>${String(i+1).padStart(2,"0")}</td><td><b>${esc(d.name)}</b></td><td>${esc(d.formula||"—")}</td><td>#${esc(d.number)}</td><td>${d.starts}</td><td>${d.wins}</td><td><b>${d.points}</b></td></tr>`).join("")||'<tr><td colspan="6">No drivers yet.</td></tr>';
-  $("#results-list").innerHTML=[...data.results].reverse().map(r=>`<div class="data-row"><div><b>${esc(driver(r.driver)?.name||"Unknown driver")}</b><br><small>${esc(event(r.event)?.name||"Race meeting")} · ${esc(event(r.event)?.venue||"")}</small></div><small>${event(r.event)?.date||""}</small><strong>P${r.position} · ${pointsFor(Number(r.position))} PTS</strong></div>`).join("")||'<div class="empty">No results entered yet.</div>';
-  $("#calendar-list").innerHTML=[...data.events].sort((a,b)=>a.date.localeCompare(b.date)).map(e=>{const dt=e.date?new Date(e.date+"T12:00:00"):null;return `<div class="calendar-item"><div class="calendar-date"><b>${dt?dt.getDate():"—"}</b><small>${dt?dt.toLocaleString("en-GB",{month:"short"}).toUpperCase():"DATE"}</small></div><div><h3>${esc(e.name)}</h3><p>${esc(e.venue)} · ${dt?dt.getFullYear():""}</p></div><span class="calendar-status">RACE MEETING</span></div>`}).join("")||'<div class="empty">No race meetings scheduled yet.</div>';
-  $("#gallery-grid").innerHTML=data.photos.map(p=>`<div class="gallery-item"><img src="${p.src}" alt="${esc(p.caption)}"><p>${esc(p.caption||"Race day")}</p></div>`).join("")||'<div class="empty">Your race photos will appear here. Add one in Admin.</div>';
-  $("#rivalries-list").innerHTML=data.rivalries.map(r=>`<div class="data-row"><div><b>${esc(r.title)}</b><br><small>${esc(driver(r.driverOne)?.name||"Driver")} vs ${esc(driver(r.driverTwo)?.name||"Driver")}</small><p>${esc(r.story||"")}</p></div></div>`).join("")||'<div class="empty">Rivalry stories will appear here.</div>';
-  $("#news-list").innerHTML=[...data.news].reverse().map(n=>`<div class="data-row"><div><b>${esc(n.title)}</b><p>${esc(n.body)}</p><small>${esc(n.date||"")}</small></div></div>`).join("")||'<div class="empty">League news will appear here.</div>';
-  const driverOptions=data.drivers.map(d=>`<option value="${d.id}">#${esc(d.number)} ${esc(d.name)}</option>`).join("");
-  $("#rivalry-driver-one").innerHTML=driverOptions;
-  $("#rivalry-driver-two").innerHTML=driverOptions;
-  $("#result-event").innerHTML=data.events.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("");
-  $("#result-driver").innerHTML=data.drivers.map(d=>`<option value="${d.id}">#${esc(d.number)} ${esc(d.name)}</option>`).join("");
+
+function driver(id) {
+  return data.drivers.find(d => d.id === id);
 }
-$("#driver-search").addEventListener("input",render);
-$("#formula-filter").addEventListener("change",render);
-document.querySelectorAll("[data-formula-nav],[data-formula-card]").forEach(b=>b.addEventListener("click",()=>{
-  const formula=b.dataset.formulaNav||b.dataset.formulaCard;
-  $("#formula-filter").value=formula;
-  show("drivers");
+
+function meeting(id) {
+  return data.events.find(e => e.id === id);
+}
+
+function show(view) {
+  document.querySelectorAll("[id^='view-']").forEach(section => {
+    section.classList.toggle("hidden", section.id !== `view-${view}`);
+  });
+
+  document.querySelectorAll(".nav-link").forEach(button => {
+    button.classList.toggle("active", button.dataset.view === view);
+  });
+
+  $("main-nav")?.classList.remove("open");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function message(text, isError = false) {
+  const target = $("login-message");
+  if (target) {
+    target.textContent = text;
+    target.style.color = isError ? "#ff6b6b" : "";
+  }
+}
+
+async function loadData() {
+  const tables = [
+    ["drivers", "drivers"],
+    ["events", "race_meetings"],
+    ["results", "results"],
+    ["rivalries", "rivalries"],
+    ["photos", "photos"],
+    ["news", "news"]
+  ];
+
+  for (const [key, table] of tables) {
+    let query = db.from(table).select("*");
+
+    if (table === "news") {
+      query = query.eq("published", true);
+    }
+
+    if (table === "race_meetings") {
+      query = query.order("meeting_date", { ascending: true });
+    } else {
+      query = query.order("created_at", { ascending: false });
+    }
+
+    const { data: rows, error } = await query;
+
+    if (error) {
+      console.error(`Could not load ${table}:`, error.message);
+      throw new Error(`Could not load ${table}. ${error.message}`);
+    }
+
+    if (key === "drivers") {
+      data.drivers = rows.map(row => ({
+        id: row.id,
+        name: row.name,
+        number: row.car_number,
+        team: row.team,
+        formula: row.formula,
+        town: row.hometown,
+        photo: row.photo_url
+      }));
+    } else if (key === "events") {
+      data.events = rows.map(row => ({
+        id: row.id,
+        name: row.title,
+        date: row.meeting_date,
+        venue: row.venue,
+        formula: row.formula,
+        description: row.description
+      }));
+    } else if (key === "results") {
+      data.results = rows.map(row => ({
+        id: row.id,
+        event: row.meeting_id,
+        driver: row.driver_id,
+        position: row.finishing_position,
+        points: row.points
+      }));
+    } else if (key === "rivalries") {
+      data.rivalries = rows.map(row => ({
+        id: row.id,
+        title: row.title,
+        driverOne: row.driver_one,
+        driverTwo: row.driver_two,
+        story: row.description
+      }));
+    } else if (key === "photos") {
+      data.photos = rows.map(row => ({
+        id: row.id,
+        src: row.image_url,
+        caption: row.caption,
+        title: row.title
+      }));
+    } else if (key === "news") {
+      data.news = rows.map(row => ({
+        id: row.id,
+        title: row.title,
+        body: row.content,
+        date: row.created_at
+      }));
+    }
+  }
+
   render();
-}));
-$("#formula-filter").addEventListener("change",render);
-$("#driver-form").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);data.drivers.push({id:Date.now(),name:f.get("name"),number:f.get("number"),team:f.get("team"),formula:f.get("formula"),town:f.get("town")});save();e.target.reset();render();alert("Driver added.");});
-$("#event-form").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);data.events.push({id:Date.now(),name:f.get("name"),date:f.get("date"),venue:f.get("venue")});save();e.target.reset();render();alert("Race meeting added.");});
-$("#result-form").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);data.results.push({id:Date.now(),event:Number(f.get("event")),driver:Number(f.get("driver")),position:Number(f.get("position"))});save();e.target.reset();render();alert("Result saved and points recalculated.");});
-$("#gallery-form").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target),file=f.get("photo");if(!file||!file.size)return;const reader=new FileReader();reader.onload=()=>{data.photos.push({id:Date.now(),caption:f.get("caption"),src:reader.result});try{save();render();e.target.reset();alert("Photo added.");}catch{data.photos.pop();alert("That image is too large for browser storage. Try a smaller image.");}};reader.readAsDataURL(file);});
-$("#save-settings").addEventListener("click",()=>{data.leagueName=$("#setting-name").value.trim()||"BSA MOTORSPORTS";data.season=Number($("#setting-season").value)||2026;save();render();alert("League settings saved.");});
-$("#reset-demo").addEventListener("click",()=>{if(confirm("Reset all local demo data?")){data=structuredClone(initial);save();render();}});
+}
 
-$("#rivalry-form").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);if(f.get("driverOne")===f.get("driverTwo")){alert("Choose two different drivers for a rivalry.");return;}data.rivalries.push({id:Date.now(),title:f.get("title"),driverOne:Number(f.get("driverOne")),driverTwo:Number(f.get("driverTwo")),story:f.get("story")});save();e.target.reset();render();alert("Rivalry published.");});
-$("#news-form").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);data.news.push({id:Date.now(),title:f.get("title"),body:f.get("body"),date:new Date().toLocaleDateString("en-GB")});save();e.target.reset();render();alert("News update published.");});
-document.querySelectorAll("[data-admin-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".admin-panel").forEach(p=>p.classList.add("hidden"));$("#"+b.dataset.adminTab).classList.remove("hidden");$("#"+b.dataset.adminTab).scrollIntoView({behavior:"smooth",block:"start"});}));
-document.querySelectorAll("[data-admin-close]").forEach(b=>b.addEventListener("click",()=>b.closest(".admin-panel").classList.add("hidden")));
+function standings() {
+  const totals = {};
 
-render();
+  data.drivers.forEach(d => {
+    totals[d.id] = {
+      driver: d,
+      starts: 0,
+      wins: 0,
+      points: 0
+    };
+  });
+
+  data.results.forEach(result => {
+    const row = totals[result.driver];
+    if (!row) return;
+
+    row.starts++;
+    if (Number(result.position) === 1) row.wins++;
+    row.points += Number(result.points) || pointsFor(Number(result.position));
+  });
+
+  return Object.values(totals).sort((a, b) =>
+    b.points - a.points || b.wins - a.wins || a.driver.name.localeCompare(b.driver.name)
+  );
+}
+
+function renderDrivers() {
+  const filter = $("formula-filter")?.value || currentFormula;
+  const search = ($("driver-search")?.value || "").toLowerCase();
+
+  const drivers = data.drivers.filter(d => {
+    const matchesFormula = !filter || d.formula === filter;
+    const matchesSearch =
+      d.name.toLowerCase().includes(search) ||
+      String(d.number || "").toLowerCase().includes(search);
+
+    return matchesFormula && matchesSearch;
+  });
+
+  $("driver-count").textContent = `${drivers.length} DRIVER${drivers.length === 1 ? "" : "S"}`;
+
+  $("drivers-grid").innerHTML = drivers.length
+    ? drivers.map(d => `
+      <article class="driver-card">
+        ${d.photo ? `<img src="${esc(d.photo)}" alt="${esc(d.name)}">` : ""}
+        <div class="driver-card-body">
+          <span class="eyebrow">${esc(d.formula)}</span>
+          <h3>${esc(d.name)}</h3>
+          <p class="driver-number">#${esc(d.number)}</p>
+          <p>${esc(d.team || "")}</p>
+          <small>${esc(d.town || "")}</small>
+        </div>
+      </article>
+    `).join("")
+    : `<p class="muted">No drivers have been added yet.</p>`;
+}
+
+function renderStandings() {
+  const rows = standings();
+
+  $("standings-body").innerHTML = rows.map((row, index) => `
+    <tr>
+      <td>${index + 1}</td>
+      <td>${esc(row.driver.name)}</td>
+      <td>${esc(row.driver.formula)}</td>
+      <td>${esc(row.driver.number)}</td>
+      <td>${row.starts}</td>
+      <td>${row.wins}</td>
+      <td><b>${row.points}</b></td>
+    </tr>
+  `).join("");
+
+  $("home-top-three").innerHTML = rows.slice(0, 3).map((row, index) => `
+    <div class="podium-row">
+      <b>${index + 1}</b>
+      <span>${esc(row.driver.name)}</span>
+      <small>${esc(row.driver.formula)}</small>
+      <strong>${row.points} PTS</strong>
+    </div>
+  `).join("") || `<p class="muted">Championship standings will appear here.</p>`;
+
+  $("stat-leader").textContent = rows[0]?.driver.name || "—";
+}
+
+function renderResults() {
+  const sorted = [...data.results].sort((a, b) =>
+    String(b.event).localeCompare(String(a.event)) ||
+    Number(a.position) - Number(b.position)
+  );
+
+  $("results-list").innerHTML = sorted.map(r => {
+    const d = driver(r.driver);
+    const e = meeting(r.event);
+    if (!d || !e) return "";
+
+    return `
+      <article class="data-item">
+        <div>
+          <span class="eyebrow">${esc(e.name)} · ${esc(e.date)}</span>
+          <h3>${esc(d.name)}</h3>
+          <small>${esc(d.formula)} · Car ${esc(d.number)}</small>
+        </div>
+        <strong> P${Number(r.position)} · ${Number(r.points) || pointsFor(Number(r.position))} PTS</strong>
+      </article>
+    `;
+  }).join("") || `<p class="muted">Race results will appear here.</p>`;
+}
+
+function renderCalendar() {
+  const events = [...data.events].sort((a, b) =>
+    String(a.date).localeCompare(String(b.date))
+  );
+
+  $("calendar-list").innerHTML = events.map(e => `
+    <article class="calendar-item">
+      <div>
+        <span class="eyebrow">${esc(e.date)}</span>
+        <h3>${esc(e.name)}</h3>
+        <p>${esc(e.venue)}</p>
+        ${e.formula ? `<small>${esc(e.formula)}</small>` : ""}
+      </div>
+    </article>
+  `).join("") || `<p class="muted">No race meetings have been added yet.</p>`;
+}
+
+function renderRivalries() {
+  $("rivalries-list").innerHTML = data.rivalries.map(r => {
+    const one = driver(r.driverOne);
+    const two = driver(r.driverTwo);
+
+    return `
+      <article class="data-item">
+        <h3>${esc(r.title)}</h3>
+        <p>${esc(one?.name || "Driver")} vs ${esc(two?.name || "Driver")}</p>
+        <small>${esc(r.story || "")}</small>
+      </article>
+    `;
+  }).join("") || `<p class="muted">Rivalries will appear here.</p>`;
+}
+
+function renderNews() {
+  $("news-list").innerHTML = data.news.map(n => `
+    <article class="data-item">
+      <h3>${esc(n.title)}</h3>
+      <p>${esc(n.body)}</p>
+    </article>
+  `).join("") || `<p class="muted">League news will appear here.</p>`;
+}
+
+function renderGallery() {
+  $("gallery-grid").innerHTML = data.photos.map(p => `
+    <article class="gallery-item">
+      <img src="${esc(p.src)}" alt="${esc(p.caption || p.title || "BSA race photo")}">
+      <p>${esc(p.caption || p.title || "")}</p>
+    </article>
+  `).join("") || `<p class="muted">Race photos will appear here.</p>`;
+}
+
+function fillSelects() {
+  const driverOptions = data.drivers.map(d =>
+    `<option value="${esc(d.id)}">${esc(d.name)} (#${esc(d.number)})</option>`
+  ).join("");
+
+  ["rivalry-driver-one", "rivalry-driver-two", "result-driver"].forEach(id => {
+    const select = $(id);
+    if (select) select.innerHTML = driverOptions;
+  });
+
+  const eventSelect = $("result-event");
+  if (eventSelect) {
+    eventSelect.innerHTML = data.events.map(e =>
+      `<option value="${esc(e.id)}">${esc(e.name)} — ${esc(e.date)}</option>`
+    ).join("");
+  }
+}
+
+function render() {
+  renderDrivers();
+  renderStandings();
+  renderResults();
+  renderCalendar();
+  renderRivalries();
+  renderNews();
+  renderGallery();
+  fillSelects();
+
+  $("stat-drivers").textContent = data.drivers.length;
+  $("stat-races").textContent = data.events.length;
+}
+
+async function checkAdmin() {
+  const { data: result, error } = await db.rpc("is_bsa_admin");
+
+  if (error || result !== true) {
+    await db.auth.signOut();
+    showLogin();
+    message("This account is not registered as a BSA administrator.", true);
+    return false;
+  }
+
+  $("admin-login").classList.add("hidden");
+  $("admin-controls").classList.remove("hidden");
+  $("admin-panels").classList.remove("hidden");
+  $("admin-settings").classList.add("hidden");
+
+  const heading = document.querySelector("#view-admin .section-note");
+  if (heading) heading.textContent = "SECURE ADMIN AREA";
+
+  let logout = $("admin-logout");
+  if (!logout) {
+    logout = document.createElement("button");
+    logout.id = "admin-logout";
+    logout.className = "button button-outline";
+    logout.textContent = "LOG OUT";
+    $("admin-controls").before(logout);
+
+    logout.addEventListener("click", async () => {
+      await db.auth.signOut();
+      showLogin();
+      message("You have been logged out.");
+    });
+  }
+
+  return true;
+}
+
+function showLogin() {
+  $("admin-login").classList.remove("hidden");
+  $("admin-controls").classList.add("hidden");
+  $("admin-panels").classList.add("hidden");
+  $("admin-settings").classList.add("hidden");
+  $("admin-logout")?.remove();
+
+  const heading = document.querySelector("#view-admin .section-note");
+  if (heading) heading.textContent = "ADMIN AREA · LOGIN REQUIRED";
+}
+
+async function handleForm(id, table, makeRow, successText) {
+  const form = $(id);
+  if (!form) return;
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const button = form.querySelector("button[type='submit'], button:not([type])");
+    if (button) button.disabled = true;
+
+    try {
+      const row = makeRow(new FormData(form));
+      const { error } = await db.from(table).insert(row);
+
+      if (error) throw error;
+
+      form.reset();
+      await loadData();
+      alert(successText);
+    } catch (error) {
+      alert(`Could not save this entry: ${error.message}`);
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
+}
+
+function setupForms() {
+  handleForm("driver-form", "drivers", f => ({
+    name: f.get("name").trim(),
+    formula: f.get("formula"),
+    car_number: f.get("number").trim(),
+    team: f.get("team").trim(),
+    hometown: f.get("town").trim()
+  }), "Driver added successfully.");
+
+  handleForm("event-form", "race_meetings", f => ({
+    title: f.get("name").trim(),
+    meeting_date: f.get("date"),
+    venue: f.get("venue").trim()
+  }), "Race meeting added successfully.");
+
+  handleForm("rivalry-form", "rivalries", f => ({
+    title: f.get("title").trim(),
+    driver_one: f.get("driverOne"),
+    driver_two: f.get("driverTwo"),
+    description: f.get("story").trim()
+  }), "Rivalry published successfully.");
+
+  handleForm("news-form", "news", f => ({
+    title: f.get("title").trim(),
+    content: f.get("body").trim(),
+    published: true
+  }), "News update published successfully.");
+
+  $("result-form").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const f = new FormData(form);
+    const position = Number(f.get("position"));
+
+    const row = {
+      meeting_id: f.get("event"),
+      driver_id: f.get("driver"),
+      finishing_position: position,
+      points: pointsFor(position)
+    };
+
+    try {
+      const { error } = await db.from("results").upsert(row, {
+        onConflict: "meeting_id,driver_id"
+      });
+
+      if (error) throw error;
+
+      form.reset();
+      await loadData();
+      alert("Race result saved successfully.");
+    } catch (error) {
+      alert(`Could not save the result: ${error.message}`);
+    }
+  });
+
+  $("gallery-form").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const file = form.elements.photo.files[0];
+    if (!file) return;
+
+    try {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+      const path = `${Date.now()}-${safeName}`;
+
+      const { error: uploadError } = await db.storage
+        .from("bsa-photos")
+        .upload(path, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data: urlData } = db.storage
+        .from("bsa-photos")
+        .getPublicUrl(path);
+
+      const { error } = await db.from("photos").insert({
+        title: form.elements.caption.value || "BSA race photo",
+        caption: form.elements.caption.value,
+        image_url: urlData.publicUrl
+      });
+
+      if (error) throw error;
+
+      form.reset();
+      await loadData();
+      alert("Photo added to the gallery.");
+    } catch (error) {
+      alert(`Photo upload needs the BSA photo storage bucket set up first. Details: ${error.message}`);
+    }
+  });
+}
+
+function setupNavigation() {
+  document.querySelectorAll("[data-view]").forEach(button => {
+    button.addEventListener("click", () => show(button.dataset.view));
+  });
+
+  document.querySelectorAll("[data-go]").forEach(button => {
+    button.addEventListener("click", () => show(button.dataset.go));
+  });
+
+  document.querySelectorAll("[data-formula-nav], [data-formula-card]").forEach(button => {
+    button.addEventListener("click", () => {
+      currentFormula = button.dataset.formulaNav || button.dataset.formulaCard;
+      $("formula-filter").value = currentFormula;
+      renderDrivers();
+      show("drivers");
+    });
+  });
+
+  $("formula-filter").addEventListener("change", () => {
+    currentFormula = $("formula-filter").value;
+    renderDrivers();
+  });
+
+  $("driver-search").addEventListener("input", renderDrivers);
+
+  $("menu-toggle").addEventListener("click", () => {
+    $("main-nav").classList.toggle("open");
+  });
+
+  document.querySelectorAll("[data-admin-tab]").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".admin-panel").forEach(panel =>
+        panel.classList.add("hidden")
+      );
+
+      $(button.dataset.adminTab).classList.remove("hidden");
+    });
+  });
+
+  document.querySelectorAll("[data-admin-close]").forEach(button => {
+    button.addEventListener("click", () => {
+      button.closest(".admin-panel").classList.add("hidden");
+    });
+  });
+}
+
+async function setupLogin() {
+  $("login-form").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const email = $("admin-email").value.trim();
+    const password = $("admin-password").value;
+
+    message("Logging in…");
+
+    const { error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) {
+      message(error.message, true);
+      return;
+    }
+
+    const isAdmin = await checkAdmin();
+    if (isAdmin) {
+      message("Welcome to the BSA control centre.");
+    }
+  });
+
+  const { data: sessionData } = await db.auth.getSession();
+
+  if (sessionData.session) {
+    await checkAdmin();
+  } else {
+    showLogin();
+  }
+
+  db.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT" || !session) {
+      showLogin();
+    }
+  });
+}
+
+async function start() {
+  setupNavigation();
+  setupForms();
+  show("home");
+
+  try {
+    await loadData();
+  } catch (error) {
+    console.error(error);
+    alert(`The website could not load its shared league data. Please check your Supabase setup. ${error.message}`);
+  }
+
+  await setupLogin();
+}
+
+start();

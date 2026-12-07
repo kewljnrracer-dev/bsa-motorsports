@@ -4,40 +4,47 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Stock car racing league — drivers, results, standings and race calendar.">
-  <title>Stock Car League | Racing starts here</title>
+  <title>BSA Motorsports | Stock Car Racing</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="topline"><span>THE HOME OF STOCK CAR RACING</span><span id="season-label">2026 SEASON</span></div>
   <header class="site-header">
-    <a class="brand" href="#" aria-label="League home">
-      <span class="brand-mark">SC</span><span><b id="league-name">BSA MOTORSPORTS</b><small>STOCK CAR CHAMPIONSHIP</small></span>
-    </a>
+    <a class="brand" href="#" aria-label="BSA Motorsports home"><img src="assets/bsa-logo.webp" alt="BSA Motorsports logo"><span><b id="league-name">BSA MOTORSPORTS</b><small>BLEANING STOCK CAR ASSOCIATION</small></span></a>
     <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation">☰</button>
     <nav id="main-nav">
       <button class="nav-link active" data-view="home">Home</button>
-      <button class="nav-link" data-view="drivers">Drivers</button>
-      <button class="nav-link" data-view="results">Results</button>
-      <button class="nav-link" data-view="standings">Standings</button>
-      <button class="nav-link" data-view="gallery">Gallery</button>
       <button class="nav-link" data-view="calendar">Calendar</button>
-      <button class="nav-link admin-link" data-view="admin">Admin</button>
+      <button class="nav-link" data-view="results">Results</button>
+      <button class="nav-link" data-view="standings">Points</button>
+      <button class="nav-link" data-view="drivers">Drivers</button>
+      <button class="nav-link" data-view="gallery">Gallery</button>
+      <button class="nav-link" data-view="admin">Admin</button>
     </nav>
+    <div class="formula-nav"><span id="season-label" class="season-label">2026 SEASON</span>
+      <button data-formula-nav="National Bangers">Bangers</button><button data-formula-nav="ProStocks">ProStocks</button><button data-formula-nav="Stockrods">Stockrods</button><button data-formula-nav="Saloon Stockcars">Saloons</button>
+    </div>
   </header>
 
   <main>
     <section class="hero" id="hero">
-      <div class="hero-shade"></div>
       <div class="hero-content">
-        <p class="eyebrow"><span class="live-dot"></span> BUILT FOR THE RACE</p>
-        <h1>FULL THROTTLE.<br><em>NO LIMITS.</em></h1>
-        <p class="hero-copy">Your league. Your drivers. Your championship.</p>
-        <button class="button button-red" data-go="standings">VIEW CHAMPIONSHIP <span>↗</span></button>
+        <p class="eyebrow"><span class="live-dot"></span> BSA MOTORSPORTS · RACE SEASON</p>
+        <h1>REAL RACING.<br><em>REAL RIVALRIES.</em></h1>
+        <p class="hero-copy">Four formulas. One racing community. Follow every meeting, driver and championship.</p>
+        <div class="hero-actions"><button class="button button-red" data-go="calendar">VIEW RACE CALENDAR <span>↗</span></button><button class="button button-outline" data-go="drivers">MEET THE DRIVERS</button></div>
       </div>
-      <div class="hero-stamp"><b>01</b><span>RACE<br>SEASON</span></div>
+      <div class="hero-logo"><img src="assets/bsa-logo.webp" alt="BSA Motorsports logo"></div>
     </section>
-
-    <section class="ticker"><span>RACE HARD</span><i>✦</i><span>RESPECT THE SPORT</span><i>✦</i><span>CHASE THE TITLE</span><i>✦</i><span>RACE HARD</span></section>
+    <section class="race-week page-section">
+      <div class="race-week-head"><p class="eyebrow">/// RACE WEEK</p><span>Choose a formula to explore its drivers and championship</span></div>
+      <div class="formula-cards">
+        <button class="formula-card bangers" data-formula-card="National Bangers"><span class="formula-day">NATIONAL</span><div class="formula-car">🏁</div><span class="formula-kicker">BSA FORMULA 01</span><h3>NATIONAL BANGERS</h3><small>VIEW DRIVERS & RESULTS ↗</small></button>
+        <button class="formula-card prostocks" data-formula-card="ProStocks"><span class="formula-day">PRO</span><div class="formula-car">🏎</div><span class="formula-kicker">BSA FORMULA 02</span><h3>PROSTOCKS</h3><small>VIEW DRIVERS & RESULTS ↗</small></button>
+        <button class="formula-card stockrods" data-formula-card="Stockrods"><span class="formula-day">STOCK</span><div class="formula-car">🏎</div><span class="formula-kicker">BSA FORMULA 03</span><h3>STOCKRODS</h3><small>VIEW DRIVERS & RESULTS ↗</small></button>
+        <button class="formula-card saloons" data-formula-card="Saloon Stockcars"><span class="formula-day">SALoon</span><div class="formula-car">🏁</div><span class="formula-kicker">BSA FORMULA 04</span><h3>SALOON STOCKCARS</h3><small>VIEW DRIVERS & RESULTS ↗</small></button>
+      </div>
+    </section>
+    <section class="ticker"><span>BSA MOTORSPORTS</span><i>✦</i><span>FOUR FORMULAS</span><i>✦</i><span>ONE COMMUNITY</span><i>✦</i><span>CHASE THE TITLE</span></section>
 
     <section class="page-section" id="view-home">
       <div class="section-heading"><div><p class="eyebrow">THE LATEST</p><h2>LEAGUE <em>HEADLINES</em></h2></div><span class="section-note">YOUR SEASON STARTS HERE</span></div>
@@ -54,11 +61,16 @@
       </div>
       <div class="section-heading compact"><div><p class="eyebrow">THE NUMBERS</p><h2>CHAMPIONSHIP <em>TOP 3</em></h2></div><button class="text-button" data-go="standings">FULL STANDINGS ↗</button></div>
       <div id="home-top-three" class="podium-list"></div>
+
+      <div class="home-extra-grid">
+        <section class="home-extra"><p class="eyebrow">THE BATTLES</p><h2>RIVALRIES <em>TO WATCH</em></h2><div id="rivalries-list" class="data-list"></div></section>
+        <section class="home-extra"><p class="eyebrow">LATEST UPDATES</p><h2>LEAGUE <em>NEWS</em></h2><div id="news-list" class="data-list"></div></section>
+      </div>
     </section>
 
     <section class="page-section hidden" id="view-drivers">
       <div class="section-heading"><div><p class="eyebrow">THE GRID</p><h2>OUR <em>DRIVERS</em></h2></div><span class="section-note">THE PEOPLE BEHIND THE WHEELS</span></div>
-      <div class="toolbar"><input id="driver-search" placeholder="Search driver or car number…" aria-label="Search drivers"><span id="driver-count" class="muted"></span></div>
+      <div class="toolbar"><select id="formula-filter"><option value="">All formulas</option><option>National Bangers</option><option>ProStocks</option><option>Stockrods</option><option>Saloon Stockcars</option></select><input id="driver-search" placeholder="Search driver or car number…" aria-label="Search drivers"><span id="driver-count" class="muted"></span></div>
       <div id="drivers-grid" class="drivers-grid"></div>
     </section>
 
@@ -69,7 +81,7 @@
 
     <section class="page-section hidden" id="view-standings">
       <div class="section-heading"><div><p class="eyebrow">THE TITLE FIGHT</p><h2>CHAMPIONSHIP <em>STANDINGS</em></h2></div><span class="section-note">POINTS UPDATED FROM RESULTS</span></div>
-      <div class="table-wrap"><table><thead><tr><th>POS</th><th>DRIVER</th><th>CAR</th><th>STARTS</th><th>WINS</th><th>POINTS</th></tr></thead><tbody id="standings-body"></tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>POS</th><th>DRIVER</th><th>FORMULA</th><th>CAR</th><th>STARTS</th><th>WINS</th><th>POINTS</th></tr></thead><tbody id="standings-body"></tbody></table></div>
       <p class="small-note">Demo scoring: 1st = 25, 2nd = 22, 3rd = 20, then 18, 16, 15… Points can be customised in the project code.</p>
     </section>
 
@@ -84,16 +96,39 @@
       <div id="calendar-list" class="calendar-list"></div>
     </section>
 
+
     <section class="page-section hidden" id="view-admin">
-      <div class="section-heading"><div><p class="eyebrow">CONTROL ROOM</p><h2>LEAGUE <em>ADMIN</em></h2></div><span class="section-note">DEMO MODE · THIS BROWSER ONLY</span></div>
-      <div class="notice"><b>Important:</b> This is a working local prototype. Changes are saved in this browser, not shared online yet. We’ll connect secure admin login and a shared database before launch.</div>
-      <div class="admin-grid">
-        <form class="admin-card" id="driver-form"><h3>ADD A DRIVER</h3><label>Driver name<input name="name" required placeholder="e.g. Jamie Smith"></label><div class="form-row"><label>Car number<input name="number" required placeholder="e.g. 247"></label><label>Team<input name="team" placeholder="Team name"></label></div><label>Home town<input name="town" placeholder="Town / region"></label><button class="button button-red">ADD DRIVER</button></form>
-        <form class="admin-card" id="event-form"><h3>ADD RACE MEETING</h3><label>Meeting name<input name="name" required placeholder="e.g. Summer Showdown"></label><div class="form-row"><label>Date<input name="date" type="date" required></label><label>Venue<input name="venue" required placeholder="Circuit"></label></div><button class="button button-red">ADD TO CALENDAR</button></form>
-        <form class="admin-card" id="result-form"><h3>ENTER A RESULT</h3><label>Race meeting<select name="event" id="result-event" required></select></label><label>Driver<select name="driver" id="result-driver" required></select></label><label>Finishing position<input name="position" type="number" min="1" max="99" required placeholder="1"></label><button class="button button-red">SAVE RESULT</button></form>
-        <form class="admin-card" id="gallery-form"><h3>ADD A PHOTO</h3><label>Caption<input name="caption" placeholder="Race night at…"></label><label>Choose image<input name="photo" type="file" accept="image/*" required></label><button class="button button-red">ADD TO GALLERY</button></form>
-        <div class="admin-card"><h3>LEAGUE SETTINGS</h3><label>League name<input id="setting-name" placeholder="Your league name"></label><label>Season<input id="setting-season" type="number" value="2026"></label><button class="button button-red" id="save-settings">SAVE SETTINGS</button><button class="button button-outline" id="reset-demo" type="button">RESET DEMO DATA</button></div>
+      <div class="section-heading"><div><p class="eyebrow">BSA MOTORSPORTS</p><h2>CONTROL <em>CENTRE</em></h2></div><span class="section-note">ADMIN AREA · LOCAL DEMO MODE</span></div>
+      <div class="notice"><b>Important:</b> This version lets you manage demo content in this browser. It is not protected by a real admin login and changes are not yet shared with other visitors. We'll connect secure login and shared storage before treating it as the live league control panel.</div>
+      <div class="control-centre-grid">
+        <button class="control-tile" data-admin-tab="driver-panel"><span class="control-icon">♙</span><b>Drivers</b><small>Manage driver profiles</small></button>
+        <button class="control-tile" data-admin-tab="rivalry-panel"><span class="control-icon">⚔</span><b>Rivalries</b><small>Edit driver rivalries</small></button>
+        <button class="control-tile" data-admin-tab="photo-panel"><span class="control-icon">▧</span><b>Photos</b><small>Upload gallery images</small></button>
+        <button class="control-tile" data-admin-tab="event-panel"><span class="control-icon">▣</span><b>Race meetings</b><small>Dates and venues</small></button>
+        <button class="control-tile" data-admin-tab="result-panel"><span class="control-icon">⚑</span><b>Results</b><small>Enter finishing positions</small></button>
+        <button class="control-tile" data-admin-tab="news-panel"><span class="control-icon">▤</span><b>News</b><small>Publish league updates</small></button>
       </div>
+      <div class="admin-panels">
+        <div class="admin-panel hidden" id="driver-panel"><div class="panel-heading"><h3>DRIVER MANAGEMENT</h3><button class="text-button" data-admin-close>CLOSE ×</button></div>
+          <form class="admin-card" id="driver-form"><h3>ADD A DRIVER</h3><label>Driver name<input name="name" required placeholder="e.g. Jamie Smith"></label><div class="form-row"><label>Formula<select name="formula" required><option value="National Bangers">National Bangers</option><option value="ProStocks">ProStocks</option><option value="Stockrods">Stockrods</option><option value="Saloon Stockcars">Saloon Stockcars</option></select></label><label>Car number<input name="number" required placeholder="e.g. 247"></label><label>Team<input name="team" placeholder="Team name"></label></div><label>Home town<input name="town" placeholder="Town / region"></label><button class="button button-red">ADD DRIVER</button></form>
+        </div>
+        <div class="admin-panel hidden" id="rivalry-panel"><div class="panel-heading"><h3>RIVALRY MANAGEMENT</h3><button class="text-button" data-admin-close>CLOSE ×</button></div>
+          <form class="admin-card" id="rivalry-form"><h3>ADD A RIVALRY</h3><label>Rivalry headline<input name="title" required placeholder="e.g. The battle for the Bangers crown"></label><div class="form-row"><label>Driver one<select name="driverOne" id="rivalry-driver-one" required></select></label><label>Driver two<select name="driverTwo" id="rivalry-driver-two" required></select></label></div><label>Story<textarea name="story" rows="3" placeholder="Tell fans what makes this rivalry worth watching…"></textarea></label><button class="button button-red">PUBLISH RIVALRY</button></form>
+        </div>
+        <div class="admin-panel hidden" id="photo-panel"><div class="panel-heading"><h3>PHOTO GALLERY</h3><button class="text-button" data-admin-close>CLOSE ×</button></div>
+          <form class="admin-card" id="gallery-form"><h3>ADD A PHOTO</h3><label>Caption<input name="caption" placeholder="Race night at…"></label><label>Choose image<input name="photo" type="file" accept="image/*" required></label><button class="button button-red">ADD TO GALLERY</button></form>
+        </div>
+        <div class="admin-panel hidden" id="event-panel"><div class="panel-heading"><h3>RACE MEETING MANAGEMENT</h3><button class="text-button" data-admin-close>CLOSE ×</button></div>
+          <form class="admin-card" id="event-form"><h3>ADD RACE MEETING</h3><label>Meeting name<input name="name" required placeholder="e.g. Summer Showdown"></label><div class="form-row"><label>Date<input name="date" type="date" required></label><label>Venue<input name="venue" required placeholder="Circuit"></label></div><button class="button button-red">ADD TO CALENDAR</button></form>
+        </div>
+        <div class="admin-panel hidden" id="result-panel"><div class="panel-heading"><h3>RACE RESULTS</h3><button class="text-button" data-admin-close>CLOSE ×</button></div>
+          <form class="admin-card" id="result-form"><h3>ENTER A RESULT</h3><label>Race meeting<select name="event" id="result-event" required></select></label><label>Driver<select name="driver" id="result-driver" required></select></label><label>Finishing position<input name="position" type="number" min="1" max="99" required placeholder="1"></label><button class="button button-red">SAVE RESULT</button></form>
+        </div>
+        <div class="admin-panel hidden" id="news-panel"><div class="panel-heading"><h3>NEWS PUBLISHING</h3><button class="text-button" data-admin-close>CLOSE ×</button></div>
+          <form class="admin-card" id="news-form"><h3>PUBLISH A NEWS UPDATE</h3><label>Headline<input name="title" required placeholder="e.g. Championship battle heats up"></label><label>Update<textarea name="body" rows="4" required placeholder="Write your league update…"></textarea></label><button class="button button-red">PUBLISH NEWS</button></form>
+        </div>
+      </div>
+      <div class="admin-card settings-card"><h3>LEAGUE SETTINGS</h3><div class="form-row"><label>League name<input id="setting-name" placeholder="Your league name"></label><label>Season<input id="setting-season" type="number" value="2026"></label></div><button class="button button-red" id="save-settings">SAVE SETTINGS</button><button class="button button-outline" id="reset-demo" type="button">RESET DEMO DATA</button></div>
     </section>
   </main>
 

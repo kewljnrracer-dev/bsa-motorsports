@@ -1,33 +1,11 @@
-# BSA Motorsports — free starter website
+# BSA Motorsports website — Control Centre starter
 
-This is a responsive starter website for a stock car racing league.
+Includes the BSA-branded stock car league website and supplied BSA logo.
 
-## What works now
-- Homepage, driver directory, results, points table, gallery, calendar and admin area
-- Add drivers, race meetings and finishing positions
-- Championship points recalculate automatically
-- Add photos to the gallery
-- Data is saved in the current browser using localStorage
+Features: National Bangers, ProStocks, Stockrods, Saloon Stockcars, driver directory, race calendar, results, championship points, photo gallery, and an Admin Control Centre for Drivers, Rivalries, Photos, Race Meetings, Results and News.
 
-## Important limitation
-This is a **local prototype**, not yet a live multi-user league system. Data and uploaded photos stay in the browser/device where they were entered. Do not use it as your only record store. Before public launch, connect a shared database, secure administrator login and shared image storage (for example Supabase).
+## Deploy
+Upload the contents of this folder to the existing GitHub repository and commit the changes. Cloudflare should automatically deploy the new commit.
 
-## Run it
-1. Extract the ZIP.
-2. Open `index.html` in a modern browser.
-3. Go to Admin and add your league name, drivers, race meetings, results and photos.
-
-You can also publish these static files using a free static host such as Cloudflare Pages or GitHub Pages. Publishing this prototype does not make browser-stored admin data shared between visitors.
-
-## Customise
-- Change the demo league name and season in Admin.
-- Change the points scale in `app.js` in the `pointsFor` function.
-- Replace the demo background photos in `styles.css` with your own licensed league photography.
-- Replace the sample drivers and events through Admin or edit the `initial` object in `app.js`.
-
-## Next production step
-Connect Supabase for:
-- shared driver, event and result records
-- administrator sign-in and role permissions
-- public read-only league pages
-- shared photo storage
+## Important
+This remains a front-end prototype. The admin area has no secure login and data is stored in the current browser only using localStorage. It is not shared with visitors or other devices. Before official league use, connect secure admin authentication, a shared database and shared photo storage. Driver and race examples are demo data and should be replaced with verified BSA information.

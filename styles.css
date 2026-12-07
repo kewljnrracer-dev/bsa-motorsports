@@ -35,3 +35,30 @@ nav{display:flex;gap:2px;align-items:center;flex:1}.nav-link{border:0;background
 .home-extra .data-row p{color:#b9bbc0;margin:7px 0;white-space:pre-wrap}
 @media(max-width:800px){.control-centre-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-extra-grid{grid-template-columns:1fr}}
 @media(max-width:480px){.control-centre-grid{grid-template-columns:1fr 1fr;gap:8px}.control-tile{padding:14px;min-height:104px}.control-tile b{font-size:15px}.control-tile small{font-size:12px}}
+
+/* BSA FORMULA CAR GIF EFFECTS */
+.formula-car {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 145px;
+  overflow: hidden;
+}
+
+.formula-car img {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  height: 145px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 8px rgba(255, 35, 35, 0.85))
+          drop-shadow(0 0 20px rgba(255, 0, 0, 0.55));
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.formula-card:hover .formula-car img {
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 12px rgba(255, 35, 35, 1))
+          drop-shadow(0 0 30px rgba(255, 0, 0, 0.8));
+}
+

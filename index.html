@@ -129,7 +129,12 @@
           <form class="admin-card" id="rivalry-form"><h3>ADD A RIVALRY</h3><label>Rivalry headline<input name="title" required placeholder="e.g. The battle for the Bangers crown"></label><div class="form-row"><label>Driver one<select name="driverOne" id="rivalry-driver-one" required></select></label><label>Driver two<select name="driverTwo" id="rivalry-driver-two" required></select></label></div><label>Story<textarea name="story" rows="3" placeholder="Tell fans what makes this rivalry worth watching…"></textarea></label><button class="button button-red">PUBLISH RIVALRY</button></form>
         </div>
         <div class="admin-panel hidden" id="photo-panel"><div class="panel-heading"><h3>PHOTO GALLERY</h3><button class="text-button" data-admin-close>CLOSE ×</button></div>
-          <form class="admin-card" id="gallery-form"><h3>ADD A PHOTO</h3><label>Caption<input name="caption" placeholder="Race night at…"></label><label>Choose image<input name="photo" type="file" accept="image/*" required></label><button class="button button-red">ADD TO GALLERY</button></form>
+         <form class="admin-card" id="gallery-form">
+  <h3>ADD PHOTOS</h3>
+  <label>Caption<input name="caption" placeholder="Race night at…"></label>
+  <label>Choose images<input name="photo" type="file" accept="image/*" multiple required></label>
+  <button class="button button-red" type="submit">UPLOAD PHOTOS</button>
+</form>
         </div>
         <div class="admin-panel hidden" id="event-panel"><div class="panel-heading"><h3>RACE MEETING MANAGEMENT</h3><button class="text-button" data-admin-close>CLOSE ×</button></div>
           <form class="admin-card" id="event-form"><h3>ADD RACE MEETING</h3><label>Meeting name<input name="name" required placeholder="e.g. Summer Showdown"></label><div class="form-row"><label>Date<input name="date" type="date" required></label><label>Venue<input name="venue" required placeholder="Circuit"></label></div><button class="button button-red">ADD TO CALENDAR</button></form>

@@ -480,16 +480,26 @@ function setupForms() {
     }
   });
 
-  $("gallery-form").addEventListener("submit", async event => {
-    event.preventDefault();
 
-    const form = event.currentTarget;
-    const file = form.elements.photo.files[0];
-    if (!file) return;
+$("gallery-form").addEventListener("submit", async event => {
+  event.preventDefault();
 
-    try {
+  const form = event.currentTarget;
+  const files = Array.from(form.elements.photo.files);
+  const caption = form.elements.caption.value.trim();
+
+  if (!files.length) {
+    alert("Please choose at least one image.");
+    return;
+  }
+
+  const button = form.querySelector("button");
+  if (button) button.disabled = true;
+
+  try {
+    for (const file of files) {
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-      const path = `${Date.now()}-${safeName}`;
+      const path = `${Date.now()}-${Math.random().toString(36).slice(2)}-${safeName}`;
 
       const { error: uploadError } = await db.storage
         .from("bsa-photos")
@@ -502,20 +512,24 @@ function setupForms() {
         .getPublicUrl(path);
 
       const { error } = await db.from("photos").insert({
-        title: form.elements.caption.value || "BSA race photo",
-        caption: form.elements.caption.value,
+        title: caption || "BSA race photo",
+        caption,
         image_url: urlData.publicUrl
       });
 
       if (error) throw error;
-
-      form.reset();
-      await loadData();
-      alert("Photo added to the gallery.");
-    } catch (error) {
-      alert(`Photo upload needs the BSA photo storage bucket set up first. Details: ${error.message}`);
     }
-  });
+
+    form.reset();
+    await loadData();
+    alert(`${files.length} photo${files.length === 1 ? "" : "s"} added to the gallery.`);
+  } catch (error) {
+    alert(`Photo upload failed. Details: ${error.message}`);
+  } finally {
+    if (button) button.disabled = false;
+  }
+});
+
 }
 
 function setupNavigation() {

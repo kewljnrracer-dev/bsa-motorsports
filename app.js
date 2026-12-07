@@ -34,13 +34,12 @@ function esc(value) {
   })[char]);
 }
 
-function pointsFor(position) {
-  if (position === 1) return 25;
-  if (position === 2) return 22;
-  if (position === 3) return 20;
-  if (position === 4) return 18;
-  if (position === 5) return 16;
-  return Math.max(0, 15 - (position - 6));
+function pointsFor(position, raceType = "Final") {
+  const heatPoints = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
+  const finalPoints = [20, 18, 16, 14, 12, 10, 8, 6, 4, 2];
+
+  const pointsTable = raceType === "Heat" ? heatPoints : finalPoints;
+  return pointsTable[position - 1] || 0;
 }
 
 function driver(id) {
@@ -121,15 +120,16 @@ async function loadData() {
         formula: row.formula,
         description: row.description
       }));
-    } else if (key === "results") {
-      data.results = rows.map(row => ({
-        id: row.id,
-        event: row.meeting_id,
-        driver: row.driver_id,
-        position: row.finishing_position,
-        points: row.points
-      }));
-    } else if (key === "rivalries") {
+} else if (key === "results") {
+  data.results = rows.map(row => ({
+    id: row.id,
+    event: row.meeting_id,
+    driver: row.driver_id,
+    position: row.finishing_position,
+    points: row.points,
+    raceType: row.race_type || "Final"
+  }));
+} else if (key === "rivalries") {
       data.rivalries = rows.map(row => ({
         id: row.id,
         title: row.title,
@@ -175,7 +175,7 @@ function standings() {
 
     row.starts++;
     if (Number(result.position) === 1) row.wins++;
-    row.points += Number(result.points) || pointsFor(Number(result.position));
+    row.points += Number(result.points) || pointsFor(Number(result.position), result.raceType);
   });
 
   return Object.values(totals).sort((a, b) =>
@@ -257,9 +257,9 @@ function renderResults() {
         <div>
           <span class="eyebrow">${esc(e.name)} · ${esc(e.date)}</span>
           <h3>${esc(d.name)}</h3>
-          <small>${esc(d.formula)} · Car ${esc(d.number)}</small>
+          <small>${esc(d.formula)} · Car ${esc(d.number)} · ${esc(r.raceType)}</small>
         </div>
-        <strong> P${Number(r.position)} · ${Number(r.points) || pointsFor(Number(r.position))} PTS</strong>
+        <strong>P${Number(r.position)} · ${Number(r.points) || pointsFor(Number(r.position), r.raceType)} PTS</strong>
       </article>
     `;
   }).join("") || `<p class="muted">Race results will appear here.</p>`;
@@ -455,17 +455,19 @@ function setupForms() {
     const form = event.currentTarget;
     const f = new FormData(form);
     const position = Number(f.get("position"));
+    const raceType = f.get("raceType");
 
     const row = {
       meeting_id: f.get("event"),
       driver_id: f.get("driver"),
       finishing_position: position,
-      points: pointsFor(position)
+      race_type: raceType,
+      points: pointsFor(position, raceType)
     };
 
     try {
       const { error } = await db.from("results").upsert(row, {
-        onConflict: "meeting_id,driver_id"
+        onConflict: "meeting_id,driver_id,race_type"
       });
 
       if (error) throw error;

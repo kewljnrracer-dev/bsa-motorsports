@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Stock car racing league — drivers, results, standings and race calendar.">
+  <title>Stock Car League | Racing starts here</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="topline"><span>THE HOME OF STOCK CAR RACING</span><span id="season-label">2026 SEASON</span></div>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="League home">
+      <span class="brand-mark">SC</span><span><b id="league-name">BSA MOTORSPORTS</b><small>STOCK CAR CHAMPIONSHIP</small></span>
+    </a>
+    <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation">☰</button>
+    <nav id="main-nav">
+      <button class="nav-link active" data-view="home">Home</button>
+      <button class="nav-link" data-view="drivers">Drivers</button>
+      <button class="nav-link" data-view="results">Results</button>
+      <button class="nav-link" data-view="standings">Standings</button>
+      <button class="nav-link" data-view="gallery">Gallery</button>
+      <button class="nav-link" data-view="calendar">Calendar</button>
+      <button class="nav-link admin-link" data-view="admin">Admin</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="hero">
+      <div class="hero-shade"></div>
+      <div class="hero-content">
+        <p class="eyebrow"><span class="live-dot"></span> BUILT FOR THE RACE</p>
+        <h1>FULL THROTTLE.<br><em>NO LIMITS.</em></h1>
+        <p class="hero-copy">Your league. Your drivers. Your championship.</p>
+        <button class="button button-red" data-go="standings">VIEW CHAMPIONSHIP <span>↗</span></button>
+      </div>
+      <div class="hero-stamp"><b>01</b><span>RACE<br>SEASON</span></div>
+    </section>
+
+    <section class="ticker"><span>RACE HARD</span><i>✦</i><span>RESPECT THE SPORT</span><i>✦</i><span>CHASE THE TITLE</span><i>✦</i><span>RACE HARD</span></section>
+
+    <section class="page-section" id="view-home">
+      <div class="section-heading"><div><p class="eyebrow">THE LATEST</p><h2>LEAGUE <em>HEADLINES</em></h2></div><span class="section-note">YOUR SEASON STARTS HERE</span></div>
+      <div class="home-grid">
+        <article class="feature-card">
+          <div class="feature-image"><span class="image-tag">SEASON 2026</span></div>
+          <div class="feature-body"><p class="eyebrow">WELCOME TO THE GRID</p><h3>A new chapter in stock car racing.</h3><p>This is your league website. Add your drivers, publish race results and follow the championship all season long.</p><button class="text-button" data-go="drivers">MEET THE DRIVERS ↗</button></div>
+        </article>
+        <div class="side-stack">
+          <div class="stat-card"><span class="stat-icon">♜</span><b id="stat-drivers">0</b><span>REGISTERED DRIVERS</span></div>
+          <div class="stat-card"><span class="stat-icon">▤</span><b id="stat-races">0</b><span>RACE MEETINGS</span></div>
+          <div class="stat-card red-stat"><span class="stat-icon">★</span><b id="stat-leader">—</b><span>CHAMPIONSHIP LEADER</span></div>
+        </div>
+      </div>
+      <div class="section-heading compact"><div><p class="eyebrow">THE NUMBERS</p><h2>CHAMPIONSHIP <em>TOP 3</em></h2></div><button class="text-button" data-go="standings">FULL STANDINGS ↗</button></div>
+      <div id="home-top-three" class="podium-list"></div>
+    </section>
+
+    <section class="page-section hidden" id="view-drivers">
+      <div class="section-heading"><div><p class="eyebrow">THE GRID</p><h2>OUR <em>DRIVERS</em></h2></div><span class="section-note">THE PEOPLE BEHIND THE WHEELS</span></div>
+      <div class="toolbar"><input id="driver-search" placeholder="Search driver or car number…" aria-label="Search drivers"><span id="driver-count" class="muted"></span></div>
+      <div id="drivers-grid" class="drivers-grid"></div>
+    </section>
+
+    <section class="page-section hidden" id="view-results">
+      <div class="section-heading"><div><p class="eyebrow">ON THE NIGHT</p><h2>RACE <em>RESULTS</em></h2></div><span class="section-note">EVERY PLACE COUNTS</span></div>
+      <div id="results-list" class="data-list"></div>
+    </section>
+
+    <section class="page-section hidden" id="view-standings">
+      <div class="section-heading"><div><p class="eyebrow">THE TITLE FIGHT</p><h2>CHAMPIONSHIP <em>STANDINGS</em></h2></div><span class="section-note">POINTS UPDATED FROM RESULTS</span></div>
+      <div class="table-wrap"><table><thead><tr><th>POS</th><th>DRIVER</th><th>CAR</th><th>STARTS</th><th>WINS</th><th>POINTS</th></tr></thead><tbody id="standings-body"></tbody></table></div>
+      <p class="small-note">Demo scoring: 1st = 25, 2nd = 22, 3rd = 20, then 18, 16, 15… Points can be customised in the project code.</p>
+    </section>
+
+    <section class="page-section hidden" id="view-gallery">
+      <div class="section-heading"><div><p class="eyebrow">OFF THE GRID</p><h2>PHOTO <em>GALLERY</em></h2></div><span class="section-note">MOMENTS THAT MATTER</span></div>
+      <div id="gallery-grid" class="gallery-grid"></div>
+      <p class="small-note">Gallery images added in this starter are stored in this browser only. Connect shared image storage before publishing for everyone.</p>
+    </section>
+
+    <section class="page-section hidden" id="view-calendar">
+      <div class="section-heading"><div><p class="eyebrow">SAVE THE DATE</p><h2>RACE <em>CALENDAR</em></h2></div><span class="section-note">NEXT STOP: THE CIRCUIT</span></div>
+      <div id="calendar-list" class="calendar-list"></div>
+    </section>
+
+    <section class="page-section hidden" id="view-admin">
+      <div class="section-heading"><div><p class="eyebrow">CONTROL ROOM</p><h2>LEAGUE <em>ADMIN</em></h2></div><span class="section-note">DEMO MODE · THIS BROWSER ONLY</span></div>
+      <div class="notice"><b>Important:</b> This is a working local prototype. Changes are saved in this browser, not shared online yet. We’ll connect secure admin login and a shared database before launch.</div>
+      <div class="admin-grid">
+        <form class="admin-card" id="driver-form"><h3>ADD A DRIVER</h3><label>Driver name<input name="name" required placeholder="e.g. Jamie Smith"></label><div class="form-row"><label>Car number<input name="number" required placeholder="e.g. 247"></label><label>Team<input name="team" placeholder="Team name"></label></div><label>Home town<input name="town" placeholder="Town / region"></label><button class="button button-red">ADD DRIVER</button></form>
+        <form class="admin-card" id="event-form"><h3>ADD RACE MEETING</h3><label>Meeting name<input name="name" required placeholder="e.g. Summer Showdown"></label><div class="form-row"><label>Date<input name="date" type="date" required></label><label>Venue<input name="venue" required placeholder="Circuit"></label></div><button class="button button-red">ADD TO CALENDAR</button></form>
+        <form class="admin-card" id="result-form"><h3>ENTER A RESULT</h3><label>Race meeting<select name="event" id="result-event" required></select></label><label>Driver<select name="driver" id="result-driver" required></select></label><label>Finishing position<input name="position" type="number" min="1" max="99" required placeholder="1"></label><button class="button button-red">SAVE RESULT</button></form>
+        <form class="admin-card" id="gallery-form"><h3>ADD A PHOTO</h3><label>Caption<input name="caption" placeholder="Race night at…"></label><label>Choose image<input name="photo" type="file" accept="image/*" required></label><button class="button button-red">ADD TO GALLERY</button></form>
+        <div class="admin-card"><h3>LEAGUE SETTINGS</h3><label>League name<input id="setting-name" placeholder="Your league name"></label><label>Season<input id="setting-season" type="number" value="2026"></label><button class="button button-red" id="save-settings">SAVE SETTINGS</button><button class="button button-outline" id="reset-demo" type="button">RESET DEMO DATA</button></div>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="footer-brand"><span class="brand-mark">SC</span><b id="footer-name">BSA MOTORSPORTS</b></div><p>YOUR LEAGUE. YOUR GRID. YOUR STORY.</p><small>Independent stock car racing league website · Starter edition</small></footer>
+  <script src="app.js"></script>
+</body>
+</html>

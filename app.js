@@ -217,7 +217,7 @@ function renderDrivers() {
 function renderStandings() {
   const rows = standings();
 
-  $("standings-body").innerHTML = rows.map((row, index) => `
+  if ($("standings-body")) $("standings-body").innerHTML = rows.map((row, index) => `
     <tr>
       <td>${index + 1}</td>
       <td>${esc(row.driver.name)}</td>
@@ -306,13 +306,59 @@ function renderNews() {
   `).join("") || `<p class="muted">League news will appear here.</p>`;
 }
 
+const BSA_CONTENT_KEY = "bsa-extra-content-v1";
+function readExtra() {
+  try { return JSON.parse(localStorage.getItem(BSA_CONTENT_KEY) || "{}"); }
+  catch { return {}; }
+}
+function saveExtra(extra) { localStorage.setItem(BSA_CONTENT_KEY, JSON.stringify(extra)); }
 function renderGallery() {
-  $("gallery-grid").innerHTML = data.photos.map(p => `
-    <article class="gallery-item">
-      <img src="${esc(p.src)}" alt="${esc(p.caption || p.title || "BSA race photo")}">
-      <p>${esc(p.caption || p.title || "")}</p>
-    </article>
-  `).join("") || `<p class="muted">Race photos will appear here.</p>`;
+  const extra = readExtra();
+  const photoMeetings = extra.photoMeetings || {};
+  const byMeeting = new Map();
+  data.events.forEach(e => byMeeting.set(String(e.id), []));
+  const general = [];
+  data.photos.forEach(photo => {
+    const eventId = photoMeetings[photo.src];
+    if (eventId && byMeeting.has(String(eventId))) byMeeting.get(String(eventId)).push(photo);
+    else general.push(photo);
+  });
+  const meetingSections = data.events.map(e => {
+    const photos = byMeeting.get(String(e.id)) || [];
+    if (!photos.length) return "";
+    return `<section class="meeting-gallery"><div class="meeting-gallery-heading"><div><span class="eyebrow">${esc(e.date)} · ${esc(e.venue)}</span><h3>${esc(e.name)}</h3></div><span class="muted">${photos.length} PHOTOS · SWIPE TO BROWSE</span></div><div class="gallery-strip">${photos.map((p,i)=>`<button class="gallery-slide" type="button" data-gallery-image="${esc(p.src)}" aria-label="Open photo ${i+1}"><img src="${esc(p.src)}" alt="${esc(p.caption || p.title || e.name)}"><span>${esc(p.caption || "")}</span></button>`).join("")}</div></section>`;
+  }).join("");
+  $("gallery-meetings").innerHTML = meetingSections || "";
+  $("gallery-grid").innerHTML = general.map(p => `<article class="gallery-item"><button class="gallery-open" type="button" data-gallery-image="${esc(p.src)}"><img src="${esc(p.src)}" alt="${esc(p.caption || p.title || "BSA race photo")}"></button><p>${esc(p.caption || p.title || "")}</p></article>`).join("");
+  document.querySelectorAll("[data-gallery-image]").forEach(button => button.addEventListener("click", () => openPhoto(button.dataset.galleryImage)));
+}
+function openPhoto(src) {
+  let viewer = $("photo-viewer");
+  if (!viewer) {
+    viewer = document.createElement("div"); viewer.id = "photo-viewer"; viewer.className = "photo-viewer";
+    viewer.innerHTML = `<button class="photo-viewer-close" aria-label="Close">×</button><img alt="Expanded race photo">`;
+    document.body.append(viewer);
+    viewer.addEventListener("click", e => { if (e.target === viewer || e.target.closest(".photo-viewer-close")) viewer.classList.remove("open"); });
+  }
+  viewer.querySelector("img").src = src; viewer.classList.add("open");
+}
+function renderExtraPages() {
+  const extra = readExtra();
+  const reports = extra.reports || [];
+  $("meeting-reports").innerHTML = reports.slice().reverse().map(r => {
+    const e = meeting(r.meetingId);
+    return `<article class="report-card"><span class="eyebrow">${esc(e?.date || "BSA REPORT")} · ${esc(e?.venue || "")}</span><h3>${esc(r.title)}</h3><p class="report-meeting-name">${esc(e?.name || "Race meeting")}</p><div class="report-copy">${esc(r.body).replace(/\n/g,"<br>")}</div></article>`;
+  }).join("") || `<p class="muted">Meeting reports will be published here after race nights.</p>`;
+  const honour = extra.honour || [];
+  $("honour-content").innerHTML = FORMULAS.map(formula => {
+    const rows = honour.filter(h => h.formula === formula).sort((a,b)=>String(b.year).localeCompare(String(a.year)));
+    return `<section class="honour-card"><p class="eyebrow">BSA FORMULA</p><h3>${esc(formula)}</h3>${rows.map(h=>`<div class="honour-row"><b>${esc(h.year)}</b><span>${esc(h.name)}</span><small>${esc(h.achievement || "Champion")}</small></div>`).join("") || `<p class="muted">Honours to be added.</p>`}</section>`;
+  }).join("");
+  const links = extra.links || {};
+  const sheet = links.sheet || "";
+  $("points-sheet-view").innerHTML = sheet ? `<iframe title="BSA championship points" src="${esc(sheet)}" loading="lazy"></iframe><p class="small-note">If the spreadsheet does not display, check that its Google Sheets sharing setting is set to publish to the web.</p>` : `<p class="muted">The league points spreadsheet link will appear here once added by an administrator.</p>`;
+  const social = [["Facebook",links.facebook],["Instagram",links.instagram],["YouTube",links.youtube],["TikTok",links.tiktok]].filter(x=>x[1]);
+  $("social-links").innerHTML = social.map(([name,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>`).join("");
 }
 
 function fillSelects() {
@@ -325,6 +371,10 @@ function fillSelects() {
     if (select) select.innerHTML = driverOptions;
   });
 
+  ["photo-meeting", "report-meeting"].forEach(id => {
+    const select = $(id); if (!select) return;
+    select.innerHTML = `<option value="">Choose a meeting</option>` + data.events.map(e => `<option value="${esc(e.id)}">${esc(e.name)} — ${esc(e.date)}</option>`).join("");
+  });
   const eventSelect = $("result-event");
   if (eventSelect) {
     eventSelect.innerHTML = data.events.map(e =>
@@ -341,6 +391,7 @@ function render() {
   renderRivalries();
   renderNews();
   renderGallery();
+  renderExtraPages();
   fillSelects();
 
   $("stat-drivers").textContent = data.drivers.length;
@@ -487,6 +538,7 @@ $("gallery-form").addEventListener("submit", async event => {
   const form = event.currentTarget;
   const files = Array.from(form.elements.photo.files);
   const caption = form.elements.caption.value.trim();
+  const meetingId = form.elements.meeting.value;
 
   if (!files.length) {
     alert("Please choose at least one image.");
@@ -516,8 +568,11 @@ $("gallery-form").addEventListener("submit", async event => {
         caption,
         image_url: urlData.publicUrl
       });
-
       if (error) throw error;
+      if (meetingId) {
+        const extra = readExtra(); extra.photoMeetings = extra.photoMeetings || {};
+        extra.photoMeetings[urlData.publicUrl] = meetingId; saveExtra(extra);
+      }
     }
 
     form.reset();
@@ -529,6 +584,34 @@ $("gallery-form").addEventListener("submit", async event => {
     if (button) button.disabled = false;
   }
 });
+
+
+  const reportForm = $("report-form");
+  reportForm?.addEventListener("submit", event => {
+    event.preventDefault(); const f = new FormData(reportForm); const extra = readExtra();
+    extra.reports = extra.reports || []; extra.reports.push({meetingId:f.get("meeting"),title:f.get("title").trim(),body:f.get("body").trim()});
+    saveExtra(extra); reportForm.reset(); renderExtraPages(); alert("Meeting report published on this browser.");
+  });
+  const honourForm = $("honour-form");
+  honourForm?.addEventListener("submit", event => {
+    event.preventDefault(); const f = new FormData(honourForm); const extra = readExtra();
+    extra.honour = extra.honour || []; extra.honour.push({formula:f.get("formula"),year:f.get("year").trim(),name:f.get("name").trim(),achievement:f.get("achievement").trim()});
+    saveExtra(extra); honourForm.reset(); renderExtraPages(); alert("Roll of Honour entry added on this browser.");
+  });
+  const linksForm = $("links-form");
+  linksForm?.addEventListener("submit", event => {
+    event.preventDefault(); const f = new FormData(linksForm); const extra = readExtra();
+    extra.links = Object.fromEntries(["sheet","facebook","instagram","youtube","tiktok"].map(k=>[k,String(f.get(k)||"").trim()]));
+    saveExtra(extra); renderExtraPages(); alert("Points and social links saved on this browser.");
+  });
+  const registerForm = $("public-register-form");
+  registerForm?.addEventListener("submit", async event => {
+    event.preventDefault(); const f = new FormData(registerForm);
+    try {
+      const { error } = await db.from("drivers").insert({name:String(f.get("name")).trim(),formula:f.get("formula"),car_number:String(f.get("number")).trim(),team:String(f.get("team")||"").trim(),hometown:String(f.get("town")||"").trim()});
+      if (error) throw error; registerForm.reset(); alert("Registration submitted. The league can review it in the driver list."); await loadData();
+    } catch (error) { alert(`Registration could not be submitted: ${error.message}`); }
+  });
 
 }
 

@@ -21,6 +21,9 @@
       <button class="nav-link" data-view="results">Results</button>
       <button class="nav-link" data-view="standings">Points</button>
       <button class="nav-link" data-view="drivers">Drivers</button>
+      <button class="nav-link" data-view="writeups">Meeting Reports</button>
+      <button class="nav-link" data-view="honour">Roll of Honour</button>
+      <button class="nav-link" data-view="register">Register</button>
       <button class="nav-link" data-view="gallery">Gallery</button>
       <button class="nav-link" data-view="admin">Admin</button>
     </nav>
@@ -122,13 +125,27 @@
 
     <section class="page-section hidden" id="view-standings">
       <div class="section-heading"><div><p class="eyebrow">THE TITLE FIGHT</p><h2>CHAMPIONSHIP <em>STANDINGS</em></h2></div><span class="section-note">POINTS UPDATED FROM RESULTS</span></div>
-      <div class="table-wrap"><table><thead><tr><th>POS</th><th>DRIVER</th><th>FORMULA</th><th>CAR</th><th>STARTS</th><th>WINS</th><th>POINTS</th></tr></thead><tbody id="standings-body"></tbody></table></div>
-      <p class="small-note">Demo scoring: 1st = 25, 2nd = 22, 3rd = 20, then 18, 16, 15… Points can be customised in the project code.</p>
+      <div id="points-sheet-view" class="points-sheet-view"><p class="muted">The league points spreadsheet link will appear here.</p></div>
+    </section>
+
+    <section class="page-section hidden" id="view-writeups">
+      <div class="section-heading"><div><p class="eyebrow">FROM THE PADDOCK</p><h2>MEETING <em>REPORTS</em></h2></div><span class="section-note">THE STORY BEHIND THE RESULTS</span></div>
+      <div id="meeting-reports" class="report-list"></div>
+    </section>
+
+    <section class="page-section hidden" id="view-honour">
+      <div class="section-heading"><div><p class="eyebrow">THE HISTORY BOOK</p><h2>ROLL OF <em>HONOUR</em></h2></div><span class="section-note">CHAMPIONS & LEGENDS</span></div>
+      <div id="honour-content" class="honour-grid"></div>
+    </section>
+
+    <section class="page-section hidden" id="view-register">
+      <div class="section-heading"><div><p class="eyebrow">JOIN THE GRID</p><h2>DRIVER <em>REGISTRATION</em></h2></div><span class="section-note">ONE REGISTRATION FOR ALL FORMULAS</span></div>
+      <form class="admin-card public-register" id="public-register-form"><h3>REGISTER AS A BSA DRIVER</h3><label>Driver name<input name="name" required></label><div class="form-row"><label>Formula<select name="formula" required><option value="National Bangers">National Bangers</option><option value="ProStocks">ProStocks</option><option value="Stockrods">Stockrods</option><option value="Saloon Stockcars">Saloon Stockcars</option></select></label><label>Car number<input name="number" required></label></div><div class="form-row"><label>Team<input name="team"></label><label>Home town<input name="town"></label></div><button class="button button-red">SUBMIT REGISTRATION</button><p class="small-note">Registrations are submitted for league approval.</p></form>
     </section>
 
     <section class="page-section hidden" id="view-gallery">
       <div class="section-heading"><div><p class="eyebrow">OFF THE GRID</p><h2>PHOTO <em>GALLERY</em></h2></div><span class="section-note">MOMENTS THAT MATTER</span></div>
-      <div id="gallery-grid" class="gallery-grid"></div>
+      <div id="gallery-meetings" class="meeting-gallery-list"></div><div id="gallery-grid" class="gallery-grid"></div>
       <p class="small-note">Gallery images added in this starter are stored in this browser only. Connect shared image storage before publishing for everyone.</p>
     </section>
 
@@ -161,6 +178,9 @@
         <button class="control-tile" data-admin-tab="event-panel"><span class="control-icon">▣</span><b>Race meetings</b><small>Dates and venues</small></button>
         <button class="control-tile" data-admin-tab="result-panel"><span class="control-icon">⚑</span><b>Results</b><small>Enter finishing positions</small></button>
         <button class="control-tile" data-admin-tab="news-panel"><span class="control-icon">▤</span><b>News</b><small>Publish league updates</small></button>
+        <button class="control-tile" data-admin-tab="reports-panel"><span class="control-icon">✎</span><b>Meeting reports</b><small>Publish race write-ups</small></button>
+        <button class="control-tile" data-admin-tab="honour-panel"><span class="control-icon">🏆</span><b>Roll of Honour</b><small>Edit champions and history</small></button>
+        <button class="control-tile" data-admin-tab="links-panel"><span class="control-icon">↗</span><b>Points & social links</b><small>Connect Sheets and socials</small></button>
         <button class="control-tile" data-admin-tab="customise-panel"><span class="control-icon">⚙</span><b>Website customiser</b><small>Colours, fonts, ticker and branding</small></button>
       </div>
       <div class="admin-panels hidden" id="admin-panels">
@@ -173,6 +193,7 @@
         <div class="admin-panel hidden" id="photo-panel"><div class="panel-heading"><h3>PHOTO GALLERY</h3><button class="text-button" data-admin-close>CLOSE ×</button></div>
          <form class="admin-card" id="gallery-form">
   <h3>ADD PHOTOS</h3>
+  <label>Race meeting<select name="meeting" id="photo-meeting"><option value="">General gallery</option></select></label>
   <label>Caption<input name="caption" placeholder="Race night at…"></label>
   <label>Choose images<input name="photo" type="file" accept="image/*" multiple required></label>
   <button class="button button-red" type="submit">UPLOAD PHOTOS</button>
@@ -199,6 +220,9 @@
         <div class="admin-panel hidden" id="news-panel"><div class="panel-heading"><h3>NEWS PUBLISHING</h3><button class="text-button" data-admin-close>CLOSE ×</button></div>
           <form class="admin-card" id="news-form"><h3>PUBLISH A NEWS UPDATE</h3><label>Headline<input name="title" required placeholder="e.g. Championship battle heats up"></label><label>Update<textarea name="body" rows="4" required placeholder="Write your league update…"></textarea></label><button class="button button-red">PUBLISH NEWS</button></form>
         </div>
+        <div class="admin-panel hidden" id="reports-panel"><div class="panel-heading"><h3>MEETING WRITE-UPS</h3><button class="text-button" data-admin-close>CLOSE ×</button></div><form class="admin-card" id="report-form"><h3>PUBLISH A MEETING REPORT</h3><label>Meeting<select id="report-meeting" required></select></label><label>Headline<input name="title" required></label><label>Race report<textarea name="body" rows="8" required></textarea></label><button class="button button-red">PUBLISH REPORT</button></form></div>
+        <div class="admin-panel hidden" id="honour-panel"><div class="panel-heading"><h3>ROLL OF HONOUR EDITOR</h3><button class="text-button" data-admin-close>CLOSE ×</button></div><form class="admin-card" id="honour-form"><h3>ADD A CHAMPION / ACHIEVEMENT</h3><label>Formula<select name="formula"><option>National Bangers</option><option>ProStocks</option><option>Stockrods</option><option>Saloon Stockcars</option></select></label><div class="form-row"><label>Season / year<input name="year" required placeholder="2026"></label><label>Champion / recipient<input name="name" required></label></div><label>Achievement / notes<input name="achievement" placeholder="Overall Champion"></label><button class="button button-red">ADD TO ROLL OF HONOUR</button></form></div>
+        <div class="admin-panel hidden" id="links-panel"><div class="panel-heading"><h3>POINTS & SOCIAL LINKS</h3><button class="text-button" data-admin-close>CLOSE ×</button></div><form class="admin-card" id="links-form"><h3>GOOGLE SHEETS POINTS LINK</h3><label>Published Google Sheets URL<input name="sheet" type="url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pubhtml"></label><h3>SOCIAL MEDIA</h3><label>Facebook URL<input name="facebook" type="url" placeholder="https://facebook.com/..."></label><label>Instagram URL<input name="instagram" type="url" placeholder="https://instagram.com/..."></label><label>YouTube URL<input name="youtube" type="url" placeholder="https://youtube.com/..."></label><label>TikTok URL<input name="tiktok" type="url" placeholder="https://tiktok.com/@..."></label><button class="button button-red">SAVE LINKS</button><p class="small-note">These settings currently save in this browser. Shared admin settings need a database migration before launch.</p></form></div>
         <div class="admin-panel hidden" id="customise-panel"><div class="panel-heading"><h3>WEBSITE CUSTOMISER</h3><button class="text-button" data-admin-close>CLOSE ×</button></div>
           <div class="customiser-grid">
             <form class="admin-card" id="customiser-form">
@@ -224,7 +248,7 @@
     </section>
   </main>
 
-  <footer><div class="footer-brand"><span class="brand-mark">SC</span><b id="footer-name">BSA MOTORSPORTS</b></div><p>YOUR LEAGUE. YOUR GRID. YOUR STORY.</p><small>Independent stock car racing league website · Starter edition</small></footer>
+  <footer><div class="footer-brand"><span class="brand-mark">SC</span><b id="footer-name">BSA MOTORSPORTS</b></div><p>YOUR LEAGUE. YOUR GRID. YOUR STORY.</p><small>Independent stock car racing league website</small><div id="social-links" class="social-links"></div></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
 </body>

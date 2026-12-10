@@ -532,6 +532,101 @@ $("gallery-form").addEventListener("submit", async event => {
 
 }
 
+const BSA_CUSTOM_KEY = "bsa-site-customisation-v1";
+const DEFAULT_CUSTOM = {
+  theme: "retro-red", accent: "#f23b36", background: "#08090b", font: "condensed",
+  retro: "subtle", leagueName: "BSA MOTORSPORTS", season: "2026",
+  ticker: ["🏁 Welcome to BSA Motorsports", "🏆 Follow the championship standings", "🚗 Four formulas. One racing community."], speed: 28
+};
+
+function readCustomisation() {
+  try { return { ...DEFAULT_CUSTOM, ...(JSON.parse(localStorage.getItem(BSA_CUSTOM_KEY) || "{}")) }; }
+  catch { return { ...DEFAULT_CUSTOM }; }
+}
+
+function paintCustomisation(settings) {
+  const root = document.documentElement;
+  const presets = {
+    "retro-red": { panel: "#111316", line: "#393033", text: "#f6f3ef", muted: "#aaa3a0" },
+    "modern-red": { panel: "#111316", line: "#272a30", text: "#f6f6f7", muted: "#9b9da3" },
+    "race-blue": { panel: "#111820", line: "#293b4d", text: "#f4f7fa", muted: "#a5b3c0" },
+    "classic-light": { panel: "#ffffff", line: "#d9d9d9", text: "#202020", muted: "#666666" }
+  };
+  const preset = presets[settings.theme] || presets["retro-red"];
+  root.style.setProperty("--red", settings.accent || DEFAULT_CUSTOM.accent);
+  root.style.setProperty("--bg", settings.background || DEFAULT_CUSTOM.background);
+  root.style.setProperty("--panel", preset.panel);
+  root.style.setProperty("--panel2", preset.panel);
+  root.style.setProperty("--line", preset.line);
+  root.style.setProperty("--text", preset.text);
+  root.style.setProperty("--muted", preset.muted);
+  document.body.classList.toggle("font-impact", settings.font === "impact");
+  document.body.classList.toggle("font-arial", settings.font === "arial");
+  document.body.classList.toggle("retro-balanced", settings.retro === "balanced");
+  document.body.classList.toggle("retro-strong", settings.retro === "strong");
+  document.body.style.backgroundColor = settings.background || DEFAULT_CUSTOM.background;
+  const league = settings.leagueName || DEFAULT_CUSTOM.leagueName;
+  if ($("league-name")) $("league-name").textContent = league;
+  if ($("footer-name")) $("footer-name").textContent = league;
+  if ($("season-label")) $("season-label").textContent = `${settings.season || DEFAULT_CUSTOM.season} SEASON`;
+  if ($("ticker-track")) {
+    const items = (settings.ticker || DEFAULT_CUSTOM.ticker).filter(Boolean);
+    const safeItems = items.length ? items : DEFAULT_CUSTOM.ticker;
+    const tickerHTML = safeItems.map(item => `<span>${esc(item)}</span>`).join("");
+    $("ticker-track").innerHTML = tickerHTML + tickerHTML;
+    $("ticker-track").style.animationDuration = `${Math.max(12, Math.min(55, Number(settings.speed) || 28))}s`;
+  }
+  const preview = $("custom-preview");
+  if (preview) {
+    preview.style.setProperty("--red", settings.accent || DEFAULT_CUSTOM.accent);
+    preview.style.background = settings.background || DEFAULT_CUSTOM.background;
+    preview.style.borderColor = settings.accent || DEFAULT_CUSTOM.accent;
+  }
+}
+
+function setupCustomiser() {
+  const settings = readCustomisation();
+  paintCustomisation(settings);
+  const fields = {
+    theme: "custom-theme", accent: "custom-accent", background: "custom-background",
+    font: "custom-font", retro: "custom-retro", leagueName: "custom-league-name",
+    season: "custom-season", speed: "custom-ticker-speed"
+  };
+  Object.entries(fields).forEach(([key, id]) => { if ($(id)) $(id).value = settings[key] ?? DEFAULT_CUSTOM[key]; });
+  $("custom-ticker-text").value = (settings.ticker || DEFAULT_CUSTOM.ticker).join("\n");
+  $("custom-speed-value").textContent = `${settings.speed || 28} seconds`;
+
+  const collect = () => ({
+    theme: $("custom-theme").value, accent: $("custom-accent").value,
+    background: $("custom-background").value, font: $("custom-font").value,
+    retro: $("custom-retro").value, leagueName: $("custom-league-name").value.trim() || DEFAULT_CUSTOM.leagueName,
+    season: $("custom-season").value || DEFAULT_CUSTOM.season,
+    ticker: $("custom-ticker-text").value.split("\n").map(line => line.trim()).filter(Boolean),
+    speed: Number($("custom-ticker-speed").value)
+  });
+  ["custom-theme", "custom-accent", "custom-background", "custom-font", "custom-retro", "custom-league-name", "custom-season", "custom-ticker-text", "custom-ticker-speed"].forEach(id => {
+    $(id).addEventListener("input", () => {
+      const next = collect(); paintCustomisation(next);
+      $("custom-speed-value").textContent = `${next.speed} seconds`;
+    });
+    $(id).addEventListener("change", () => paintCustomisation(collect()));
+  });
+  $("customiser-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const next = collect();
+    localStorage.setItem(BSA_CUSTOM_KEY, JSON.stringify(next));
+    paintCustomisation(next);
+    alert("Your website customisation has been saved in this browser.");
+  });
+  $("custom-reset").addEventListener("click", () => {
+    localStorage.removeItem(BSA_CUSTOM_KEY);
+    Object.entries(fields).forEach(([key, id]) => { $(id).value = DEFAULT_CUSTOM[key]; });
+    $("custom-ticker-text").value = DEFAULT_CUSTOM.ticker.join("\n");
+    $("custom-speed-value").textContent = `${DEFAULT_CUSTOM.speed} seconds`;
+    paintCustomisation(DEFAULT_CUSTOM);
+  });
+}
+
 function setupNavigation() {
   document.querySelectorAll("[data-view]").forEach(button => {
     button.addEventListener("click", () => show(button.dataset.view));
@@ -620,6 +715,7 @@ async function setupLogin() {
 
 async function start() {
   setupNavigation();
+  setupCustomiser();
   setupForms();
   show("home");
 

@@ -62,3 +62,25 @@ nav{display:flex;gap:2px;align-items:center;flex:1}.nav-link{border:0;background
           drop-shadow(0 0 30px rgba(255, 0, 0, 0.8));
 }
 
+
+
+/* BSA news ticker and website customiser */
+.news-ticker{height:34px;display:flex;align-items:center;background:#a80f17;color:#fff;overflow:hidden;border-bottom:1px solid #d34b4b;position:relative;z-index:21}
+.ticker-label{height:100%;display:flex;align-items:center;padding:0 16px;background:#71080e;font:900 10px var(--font-head);letter-spacing:1.5px;white-space:nowrap}
+.ticker-window{overflow:hidden;flex:1;min-width:0}
+.ticker-track{display:flex;align-items:center;width:max-content;gap:46px;white-space:nowrap;animation:bsaTicker 28s linear infinite}
+.ticker-track span{font-size:10px;font-weight:800;letter-spacing:.7px}
+.news-ticker:hover .ticker-track{animation-play-state:paused}
+@keyframes bsaTicker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.customiser-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(240px,.8fr);gap:16px;align-items:start}
+#customiser-form h3{margin:8px 0 2px;padding-top:10px;border-top:1px solid var(--line)}
+#customiser-form input[type=color]{height:44px;padding:4px;cursor:pointer}
+.range-line{display:flex;align-items:center;gap:12px}.range-line input{padding:0}.range-line output{white-space:nowrap;color:#fff;font-size:11px}
+.customiser-actions{display:flex;gap:10px;flex-wrap:wrap}.customiser-actions button{flex:1}
+.customiser-preview{position:sticky;top:90px}.preview-swatch{min-height:230px;padding:24px;display:flex;flex-direction:column;justify-content:center;gap:14px;background:var(--bg);border:2px solid var(--red);color:var(--text)}
+.preview-swatch b{font:900 32px var(--font-head)}.preview-swatch span{font:900 25px var(--font-head);color:var(--red)}.preview-swatch button{align-self:flex-start;background:var(--red);color:#fff;border:0;padding:10px 13px;font-weight:900;font-size:10px}
+body.retro-balanced .feature-card,body.retro-balanced .stat-card,body.retro-balanced .driver-card,body.retro-balanced .calendar-item{border-radius:3px;box-shadow:3px 3px 0 color-mix(in srgb,var(--red) 25%,transparent)}
+body.retro-strong .feature-card,body.retro-strong .stat-card,body.retro-strong .driver-card,body.retro-strong .calendar-item{border-radius:0;border:2px solid var(--red)}
+body.retro-strong .section-heading h2,body.retro-strong h1{letter-spacing:-.5px;text-shadow:2px 2px 0 color-mix(in srgb,var(--red) 28%,transparent)}
+body.font-impact{--font-head:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif}body.font-arial{--font-head:Arial,sans-serif}
+@media(max-width:700px){.customiser-grid{grid-template-columns:1fr}.customiser-preview{position:static}.ticker-label{padding:0 10px;font-size:9px}.ticker-track span{font-size:9px}}

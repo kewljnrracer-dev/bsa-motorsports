@@ -8,6 +8,10 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div class="news-ticker" role="region" aria-label="BSA latest information">
+    <span class="ticker-label">BSA NEWS</span>
+    <div class="ticker-window"><div class="ticker-track" id="ticker-track"><span>🏁 Welcome to BSA Motorsports</span><span>🏆 Follow the championship standings</span><span>🚗 Four formulas. One racing community.</span></div></div>
+  </div>
   <header class="site-header">
     <a class="brand" href="#" aria-label="BSA Motorsports home"><img src="assets/bsa-logo.webp" alt="BSA Motorsports logo"><span><b id="league-name">BSA MOTORSPORTS</b><small>BLEANING STOCK CAR ASSOCIATION</small></span></a>
     <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation">☰</button>
@@ -157,6 +161,7 @@
         <button class="control-tile" data-admin-tab="event-panel"><span class="control-icon">▣</span><b>Race meetings</b><small>Dates and venues</small></button>
         <button class="control-tile" data-admin-tab="result-panel"><span class="control-icon">⚑</span><b>Results</b><small>Enter finishing positions</small></button>
         <button class="control-tile" data-admin-tab="news-panel"><span class="control-icon">▤</span><b>News</b><small>Publish league updates</small></button>
+        <button class="control-tile" data-admin-tab="customise-panel"><span class="control-icon">⚙</span><b>Website customiser</b><small>Colours, fonts, ticker and branding</small></button>
       </div>
       <div class="admin-panels hidden" id="admin-panels">
         <div class="admin-panel hidden" id="driver-panel"><div class="panel-heading"><h3>DRIVER MANAGEMENT</h3><button class="text-button" data-admin-close>CLOSE ×</button></div>
@@ -193,6 +198,26 @@
         </div>
         <div class="admin-panel hidden" id="news-panel"><div class="panel-heading"><h3>NEWS PUBLISHING</h3><button class="text-button" data-admin-close>CLOSE ×</button></div>
           <form class="admin-card" id="news-form"><h3>PUBLISH A NEWS UPDATE</h3><label>Headline<input name="title" required placeholder="e.g. Championship battle heats up"></label><label>Update<textarea name="body" rows="4" required placeholder="Write your league update…"></textarea></label><button class="button button-red">PUBLISH NEWS</button></form>
+        </div>
+        <div class="admin-panel hidden" id="customise-panel"><div class="panel-heading"><h3>WEBSITE CUSTOMISER</h3><button class="text-button" data-admin-close>CLOSE ×</button></div>
+          <div class="customiser-grid">
+            <form class="admin-card" id="customiser-form">
+              <h3>LOOK & FEEL</h3>
+              <label>Theme preset<select id="custom-theme"><option value="retro-red">Retro racing red</option><option value="modern-red">Modern red</option><option value="race-blue">Racing blue</option><option value="classic-light">Classic light</option></select></label>
+              <div class="form-row"><label>Accent colour<input id="custom-accent" type="color" value="#f23b36"></label><label>Page background<input id="custom-background" type="color" value="#08090b"></label></div>
+              <label>Heading font<select id="custom-font"><option value="condensed">Motorsport condensed</option><option value="impact">Heavy impact</option><option value="arial">Clean sans-serif</option></select></label>
+              <label>Retro styling<select id="custom-retro"><option value="subtle">Subtle</option><option value="balanced">Balanced</option><option value="strong">More vintage</option></select></label>
+              <h3>BRANDING</h3>
+              <label>League name<input id="custom-league-name" maxlength="50" placeholder="BSA MOTORSPORTS"></label>
+              <label>Season<input id="custom-season" type="number" min="2000" max="2100" placeholder="2026"></label>
+              <h3>SCROLLING INFORMATION BAR</h3>
+              <label>Ticker announcements<textarea id="custom-ticker-text" rows="4" placeholder="Separate each announcement with a new line"></textarea></label>
+              <label>Scroll speed <span class="range-line"><input id="custom-ticker-speed" type="range" min="12" max="55" value="28"><output id="custom-speed-value">28 seconds</output></span></label>
+              <div class="customiser-actions"><button class="button button-red" type="submit">SAVE CUSTOMISATION</button><button class="button button-outline" id="custom-reset" type="button">RESET APPEARANCE</button></div>
+              <p class="small-note">Customisation is currently saved in this browser only. A shared settings table is needed for changes to appear for every visitor and device.</p>
+            </form>
+            <div class="admin-card customiser-preview"><h3>LIVE PREVIEW</h3><div class="preview-swatch" id="custom-preview"><b>BSA MOTORSPORTS</b><span>REAL RACING. REAL RIVALRIES.</span><button type="button">VIEW RACE CALENDAR ↗</button></div><p class="small-note">Changes preview as you make them. Save when you're happy.</p></div>
+          </div>
         </div>
       </div>
       <div class="admin-card settings-card hidden" id="admin-settings"><h3>LEAGUE SETTINGS</h3><div class="form-row"><label>League name<input id="setting-name" placeholder="Your league name"></label><label>Season<input id="setting-season" type="number" value="2026"></label></div><button class="button button-red" id="save-settings">SAVE SETTINGS</button><button class="button button-outline" id="reset-demo" type="button">RESET DEMO DATA</button></div>

@@ -17,7 +17,8 @@ let data = {
   results: [],
   rivalries: [],
   photos: [],
-  news: []
+  news: [],
+  honours: []
 };
 
 let currentFormula = "";
@@ -78,7 +79,8 @@ async function loadData() {
     ["results", "results"],
     ["rivalries", "rivalries"],
     ["photos", "photos"],
-    ["news", "news"]
+    ["news", "news"],
+    ["honours", "championship_honours"]
   ];
 
   for (const [key, table] of tables) {
@@ -86,6 +88,9 @@ async function loadData() {
 
     if (table === "news") {
       query = query.eq("published", true);
+    }
+    if (table === "championship_honours") {
+      query = query.order("season", { ascending: false });
     }
 
     if (table === "race_meetings") {
@@ -109,7 +114,8 @@ async function loadData() {
         team: row.team,
         formula: row.formula,
         town: row.hometown,
-        photo: row.photo_url
+        photo: row.photo_url,
+        carPhoto: row.car_image_url
       }));
     } else if (key === "events") {
       data.events = rows.map(row => ({
@@ -118,6 +124,7 @@ async function loadData() {
         date: row.meeting_date,
         venue: row.venue,
         formula: row.formula,
+        time: row.start_time,
         description: row.description
       }));
 } else if (key === "results") {
@@ -151,6 +158,8 @@ async function loadData() {
         body: row.content,
         date: row.created_at
       }));
+    } else if (key === "honours") {
+      data.honours = rows.map(row => ({id:row.id,formula:row.formula,year:row.season,name:row.champion_name,achievement:row.achievement,image:row.image_url}));
     }
   }
 
@@ -201,13 +210,14 @@ function renderDrivers() {
   $("drivers-grid").innerHTML = drivers.length
     ? drivers.map(d => `
       <article class="driver-card">
-        ${d.photo ? `<img src="${esc(d.photo)}" alt="${esc(d.name)}">` : ""}
+        ${d.photo ? `<img class="driver-portrait" src="${esc(d.photo)}" alt="${esc(d.name)} portrait">` : ""}
         <div class="driver-card-body">
           <span class="eyebrow">${esc(d.formula)}</span>
           <h3>${esc(d.name)}</h3>
           <p class="driver-number">#${esc(d.number)}</p>
           <p>${esc(d.team || "")}</p>
           <small>${esc(d.town || "")}</small>
+          ${d.carPhoto ? `<div class="driver-car-wrap"><span class="eyebrow">RACE CAR</span><img class="driver-car-photo" src="${esc(d.carPhoto)}" alt="${esc(d.name)}'s race car"></div>` : ""}
         </div>
       </article>
     `).join("")
@@ -266,20 +276,31 @@ function renderResults() {
 }
 
 function renderCalendar() {
-  const events = [...data.events].sort((a, b) =>
-    String(a.date).localeCompare(String(b.date))
-  );
+  const selectedFormula = $("fixture-formula-filter")?.value || "";
+  const events = [...data.events]
+    .filter(event => !selectedFormula || event.formula === selectedFormula)
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)));
 
-  $("calendar-list").innerHTML = events.map(e => `
-    <article class="calendar-item">
-      <div>
-        <span class="eyebrow">${esc(e.date)}</span>
-        <h3>${esc(e.name)}</h3>
-        <p>${esc(e.venue)}</p>
-        ${e.formula ? `<small>${esc(e.formula)}</small>` : ""}
-      </div>
-    </article>
-  `).join("") || `<p class="muted">No race meetings have been added yet.</p>`;
+  const dateLabel = value => {
+    if (!value) return "TBC";
+    const date = new Date(`${value}T12:00:00`);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("en-GB");
+  };
+
+  $("calendar-list").innerHTML = events.length ? `
+    <table class="fixtures-table">
+      <thead><tr><th>Date / Start Time</th><th>Information</th></tr></thead>
+      <tbody>${events.map(event => `
+        <tr>
+          <td class="fixture-date-cell"><b>${esc(dateLabel(event.date))}</b><span>${esc(event.time || "Time TBC")}</span></td>
+          <td class="fixture-info-cell">
+            <span class="fixture-formula">${esc(event.formula || "All formulas")}</span>
+            <strong>${esc(event.name)}</strong>
+            ${event.description ? `<span>${esc(event.description)}</span>` : ""}
+            ${event.venue ? `<small>${esc(event.venue)}</small>` : ""}
+          </td>
+        </tr>`).join("")}</tbody>
+    </table>` : `<p class="empty">No fixtures have been added${selectedFormula ? ` for ${esc(selectedFormula)}` : ""} yet.</p>`;
 }
 
 function renderRivalries() {
@@ -330,8 +351,79 @@ function renderGallery() {
   }).join("");
   $("gallery-meetings").innerHTML = meetingSections || "";
   $("gallery-grid").innerHTML = general.map(p => `<article class="gallery-item"><button class="gallery-open" type="button" data-gallery-image="${esc(p.src)}"><img src="${esc(p.src)}" alt="${esc(p.caption || p.title || "BSA race photo")}"></button><p>${esc(p.caption || p.title || "")}</p></article>`).join("");
+  const adminList = $("gallery-admin-list");
+  if (adminList) {
+    const groups = new Map();
+    data.photos.forEach(photo => {
+      const meetingId = photoMeetings[photo.src];
+      const key = meetingId && byMeeting.has(String(meetingId)) ? String(meetingId) : "general";
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(photo);
+    });
+    adminList.innerHTML = Array.from(groups.entries()).map(([key, photos]) => {
+      const title = key === "general" ? "General gallery" : (meeting(key)?.name || "Race meeting gallery");
+      return `<section class="gallery-admin-group"><div class="gallery-admin-group-heading"><b>${esc(title)}</b><button type="button" class="button button-outline" data-delete-gallery="${esc(key)}">REMOVE ENTIRE GALLERY (${photos.length})</button></div>${photos.map(photo => `<div class="gallery-admin-row"><img src="${esc(photo.src)}" alt=""><span>${esc(photo.caption || photo.title || "Untitled photo")}</span><button type="button" class="button button-outline" data-delete-photo="${esc(photo.id)}">REMOVE PHOTO</button></div>`).join("")}</section>`;
+    }).join("") || `<p class="muted">No gallery photos uploaded yet.</p>`;
+  }
   document.querySelectorAll("[data-gallery-image]").forEach(button => button.addEventListener("click", () => openPhoto(button.dataset.galleryImage)));
+  document.querySelectorAll("[data-delete-photo]").forEach(button => button.addEventListener("click", () => deleteGalleryPhoto(button.dataset.deletePhoto)));
+  document.querySelectorAll("[data-delete-gallery]").forEach(button => button.addEventListener("click", () => deleteGalleryGroup(button.dataset.deleteGallery)));
 }
+async function uploadPublicImage(file, prefix) {
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+  const path = `${prefix}/${Date.now()}-${Math.random().toString(36).slice(2)}-${safeName}`;
+  const { error } = await db.storage.from("bsa-photos").upload(path, file);
+  if (error) throw error;
+  return db.storage.from("bsa-photos").getPublicUrl(path).data.publicUrl;
+}
+
+async function deleteGalleryGroup(groupId) {
+  const extra = readExtra(); const photoMeetings = extra.photoMeetings || {};
+  const photos = data.photos.filter(photo => {
+    const meetingId = photoMeetings[photo.src];
+    const key = meetingId && data.events.some(event => String(event.id) === String(meetingId)) ? String(meetingId) : "general";
+    return key === String(groupId);
+  });
+  if (!photos.length || !confirm(`Remove this entire gallery and all ${photos.length} photo${photos.length === 1 ? "" : "s"}? This cannot be undone.`)) return;
+  try {
+    const { error } = await db.from("photos").delete().in("id", photos.map(photo => photo.id));
+    if (error) throw error;
+    const marker = "/storage/v1/object/public/bsa-photos/";
+    const paths = photos.map(photo => {
+      try { const url = new URL(photo.src); return url.pathname.includes(marker) ? decodeURIComponent(url.pathname.split(marker)[1]) : null; }
+      catch { return null; }
+    }).filter(Boolean);
+    if (paths.length) {
+      const { error: storageError } = await db.storage.from("bsa-photos").remove(paths);
+      if (storageError) console.warn("Gallery records removed, but some stored files could not be deleted:", storageError.message);
+    }
+    photos.forEach(photo => delete photoMeetings[photo.src]);
+    extra.photoMeetings = photoMeetings; saveExtra(extra);
+    await loadData(); alert("Gallery removed.");
+  } catch (error) { alert(`Could not remove gallery: ${error.message}`); }
+}
+
+async function deleteGalleryPhoto(id) {
+  const photo = data.photos.find(item => String(item.id) === String(id));
+  if (!photo || !confirm("Remove this photo from the gallery? This cannot be undone.")) return;
+  try {
+    const url = new URL(photo.src);
+    const marker = "/storage/v1/object/public/bsa-photos/";
+    const path = url.pathname.includes(marker) ? decodeURIComponent(url.pathname.split(marker)[1]) : null;
+    const { error } = await db.from("photos").delete().eq("id", id);
+    if (error) throw error;
+    if (path) {
+      const { error: storageError } = await db.storage.from("bsa-photos").remove([path]);
+      if (storageError) console.warn("Photo record removed, but storage cleanup failed:", storageError.message);
+    }
+    const extra = readExtra();
+    if (extra.photoMeetings) delete extra.photoMeetings[photo.src];
+    saveExtra(extra);
+    await loadData();
+    alert("Gallery photo removed.");
+  } catch (error) { alert(`Could not remove photo: ${error.message}`); }
+}
+
 function openPhoto(src) {
   let viewer = $("photo-viewer");
   if (!viewer) {
@@ -349,10 +441,12 @@ function renderExtraPages() {
     const e = meeting(r.meetingId);
     return `<article class="report-card"><span class="eyebrow">${esc(e?.date || "BSA REPORT")} · ${esc(e?.venue || "")}</span><h3>${esc(r.title)}</h3><p class="report-meeting-name">${esc(e?.name || "Race meeting")}</p><div class="report-copy">${esc(r.body).replace(/\n/g,"<br>")}</div></article>`;
   }).join("") || `<p class="muted">Meeting reports will be published here after race nights.</p>`;
-  const honour = extra.honour || [];
-  $("honour-content").innerHTML = FORMULAS.map(formula => {
+  const honour = data.honours || [];
+  const selectedFormula = $("honour-formula-filter")?.value || "";
+  const visibleFormulas = selectedFormula ? [selectedFormula] : FORMULAS;
+  $("honour-content").innerHTML = visibleFormulas.map(formula => {
     const rows = honour.filter(h => h.formula === formula).sort((a,b)=>String(b.year).localeCompare(String(a.year)));
-    return `<section class="honour-card"><p class="eyebrow">BSA FORMULA</p><h3>${esc(formula)}</h3>${rows.map(h=>`<div class="honour-row"><b>${esc(h.year)}</b><span>${esc(h.name)}</span><small>${esc(h.achievement || "Champion")}</small></div>`).join("") || `<p class="muted">Honours to be added.</p>`}</section>`;
+    return `<section class="honour-card"><p class="eyebrow">BSA FORMULA</p><h3>${esc(formula)}</h3>${rows.map(h=>`<div class="honour-row"><b>${esc(h.year)}</b><span>${esc(h.name)}</span><small>${esc(h.achievement || "Champion")}</small>${h.image ? `<img class="honour-trophy-image" src="${esc(h.image)}" alt="${esc(h.name)} championship trophy">` : ""}</div>`).join("") || `<p class="muted">Honours to be added.</p>`}</section>`;
   }).join("");
   const links = extra.links || {};
   const sheet = links.sheet || "";
@@ -473,19 +567,29 @@ async function handleForm(id, table, makeRow, successText) {
 }
 
 function setupForms() {
-  handleForm("driver-form", "drivers", f => ({
-    name: f.get("name").trim(),
-    formula: f.get("formula"),
-    car_number: f.get("number").trim(),
-    team: f.get("team").trim(),
-    hometown: f.get("town").trim()
-  }), "Driver added successfully.");
+  $("driver-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const form = event.currentTarget; const f = new FormData(form); const button = form.querySelector("button[type='submit'],button:not([type])");
+    if (button) button.disabled = true;
+    try {
+      let carImageUrl = null;
+      const carImage = form.elements.carPhoto.files[0];
+      if (carImage) carImageUrl = await uploadPublicImage(carImage, "driver-cars");
+      const { error } = await db.from("drivers").insert({name:f.get("name").trim(),formula:f.get("formula"),car_number:f.get("number").trim(),team:f.get("team").trim(),hometown:f.get("town").trim(),car_image_url:carImageUrl});
+      if (error) throw error;
+      form.reset(); await loadData(); alert("Driver profile created.");
+    } catch (error) { alert(`Could not add driver: ${error.message}`); }
+    finally { if (button) button.disabled = false; }
+  });
 
   handleForm("event-form", "race_meetings", f => ({
     title: f.get("name").trim(),
     meeting_date: f.get("date"),
-    venue: f.get("venue").trim()
-  }), "Race meeting added successfully.");
+    venue: f.get("venue").trim(),
+    formula: f.get("formula"),
+    start_time: f.get("time") || null,
+    description: f.get("description").trim() || null
+  }), "Fixture added successfully.");
 
   handleForm("rivalry-form", "rivalries", f => ({
     title: f.get("title").trim(),
@@ -550,28 +654,17 @@ $("gallery-form").addEventListener("submit", async event => {
 
   try {
     for (const file of files) {
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-      const path = `${Date.now()}-${Math.random().toString(36).slice(2)}-${safeName}`;
-
-      const { error: uploadError } = await db.storage
-        .from("bsa-photos")
-        .upload(path, file);
-
-      if (uploadError) throw uploadError;
-
-      const { data: urlData } = db.storage
-        .from("bsa-photos")
-        .getPublicUrl(path);
+      const publicUrl = await uploadPublicImage(file, "gallery");
 
       const { error } = await db.from("photos").insert({
         title: caption || "BSA race photo",
         caption,
-        image_url: urlData.publicUrl
+        image_url: publicUrl
       });
       if (error) throw error;
       if (meetingId) {
         const extra = readExtra(); extra.photoMeetings = extra.photoMeetings || {};
-        extra.photoMeetings[urlData.publicUrl] = meetingId; saveExtra(extra);
+        extra.photoMeetings[publicUrl] = meetingId; saveExtra(extra);
       }
     }
 
@@ -593,11 +686,19 @@ $("gallery-form").addEventListener("submit", async event => {
     saveExtra(extra); reportForm.reset(); renderExtraPages(); alert("Meeting report published on this browser.");
   });
   const honourForm = $("honour-form");
-  honourForm?.addEventListener("submit", event => {
-    event.preventDefault(); const f = new FormData(honourForm); const extra = readExtra();
-    extra.honour = extra.honour || []; extra.honour.push({formula:f.get("formula"),year:f.get("year").trim(),name:f.get("name").trim(),achievement:f.get("achievement").trim()});
-    saveExtra(extra); honourForm.reset(); renderExtraPages(); alert("Roll of Honour entry added on this browser.");
+  honourForm?.addEventListener("submit", async event => {
+    event.preventDefault(); const f = new FormData(honourForm); const button = honourForm.querySelector("button[type='submit'],button:not([type])");
+    if (button) button.disabled = true;
+    try {
+      const trophy = honourForm.elements.trophyImage.files[0];
+      const image = trophy ? await uploadPublicImage(trophy, "honour-trophies") : null;
+      const { error } = await db.from("championship_honours").insert({formula:f.get("formula"),season:f.get("year").trim(),champion_name:f.get("name").trim(),achievement:f.get("achievement").trim(),image_url:image});
+      if (error) throw error;
+      honourForm.reset(); await loadData(); alert("Roll of Honour entry added.");
+    } catch (error) { alert(`Could not add honour entry: ${error.message}`); }
+    finally { if (button) button.disabled = false; }
   });
+  $("honour-formula-filter")?.addEventListener("change", renderExtraPages);
   const linksForm = $("links-form");
   linksForm?.addEventListener("submit", event => {
     event.preventDefault(); const f = new FormData(linksForm); const extra = readExtra();
@@ -734,6 +835,7 @@ function setupNavigation() {
   });
 
   $("driver-search").addEventListener("input", renderDrivers);
+  $("fixture-formula-filter")?.addEventListener("change", renderCalendar);
 
   $("menu-toggle").addEventListener("click", () => {
     $("main-nav").classList.toggle("open");

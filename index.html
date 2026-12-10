@@ -135,7 +135,7 @@
 
     <section class="page-section hidden" id="view-honour">
       <div class="section-heading"><div><p class="eyebrow">THE HISTORY BOOK</p><h2>ROLL OF <em>HONOUR</em></h2></div><span class="section-note">CHAMPIONS & LEGENDS</span></div>
-      <div id="honour-content" class="honour-grid"></div>
+      <div class="toolbar honour-toolbar"><label for="honour-formula-filter">FILTER BY FORMULA</label><select id="honour-formula-filter"><option value="">All formulas</option><option>National Bangers</option><option>ProStocks</option><option>Stockrods</option><option>Saloon Stockcars</option></select></div><div id="honour-content" class="honour-grid"></div>
     </section>
 
     <section class="page-section hidden" id="view-register">
@@ -151,7 +151,14 @@
 
     <section class="page-section hidden" id="view-calendar">
       <div class="section-heading"><div><p class="eyebrow">SAVE THE DATE</p><h2>RACE <em>CALENDAR</em></h2></div><span class="section-note">NEXT STOP: THE CIRCUIT</span></div>
-      <div id="calendar-list" class="calendar-list"></div>
+      <div class="fixtures-toolbar">
+        <label for="fixture-formula-filter">Show fixtures</label>
+        <select id="fixture-formula-filter" aria-label="Filter fixtures by formula">
+          <option value="">All formulas</option>
+          <option>National Bangers</option><option>ProStocks</option><option>Stockrods</option><option>Saloon Stockcars</option>
+        </select>
+      </div>
+      <div id="calendar-list" class="calendar-list fixtures-table-wrap"></div>
     </section>
 
 
@@ -185,7 +192,7 @@
       </div>
       <div class="admin-panels hidden" id="admin-panels">
         <div class="admin-panel hidden" id="driver-panel"><div class="panel-heading"><h3>DRIVER MANAGEMENT</h3><button class="text-button" data-admin-close>CLOSE ×</button></div>
-          <form class="admin-card" id="driver-form"><h3>ADD A DRIVER</h3><label>Driver name<input name="name" required placeholder="e.g. Jamie Smith"></label><div class="form-row"><label>Formula<select name="formula" required><option value="National Bangers">National Bangers</option><option value="ProStocks">ProStocks</option><option value="Stockrods">Stockrods</option><option value="Saloon Stockcars">Saloon Stockcars</option></select></label><label>Car number<input name="number" required placeholder="e.g. 247"></label><label>Team<input name="team" placeholder="Team name"></label></div><label>Home town<input name="town" placeholder="Town / region"></label><button class="button button-red">ADD DRIVER</button></form>
+          <form class="admin-card" id="driver-form"><h3>ADD A DRIVER</h3><label>Driver name<input name="name" required placeholder="e.g. Jamie Smith"></label><div class="form-row"><label>Formula<select name="formula" required><option value="National Bangers">National Bangers</option><option value="ProStocks">ProStocks</option><option value="Stockrods">Stockrods</option><option value="Saloon Stockcars">Saloon Stockcars</option></select></label><label>Car number<input name="number" required placeholder="e.g. 247"></label><label>Team<input name="team" placeholder="Team name"></label></div><label>Home town<input name="town" placeholder="Town / region"></label><label>Driver's race car photo<input name="carPhoto" type="file" accept="image/*"><small class="small-note">Optional — displayed on the driver's public profile.</small></label><button class="button button-red">ADD DRIVER PROFILE</button></form>
         </div>
         <div class="admin-panel hidden" id="rivalry-panel"><div class="panel-heading"><h3>RIVALRY MANAGEMENT</h3><button class="text-button" data-admin-close>CLOSE ×</button></div>
           <form class="admin-card" id="rivalry-form"><h3>ADD A RIVALRY</h3><label>Rivalry headline<input name="title" required placeholder="e.g. The battle for the Bangers crown"></label><div class="form-row"><label>Driver one<select name="driverOne" id="rivalry-driver-one" required></select></label><label>Driver two<select name="driverTwo" id="rivalry-driver-two" required></select></label></div><label>Story<textarea name="story" rows="3" placeholder="Tell fans what makes this rivalry worth watching…"></textarea></label><button class="button button-red">PUBLISH RIVALRY</button></form>
@@ -198,9 +205,10 @@
   <label>Choose images<input name="photo" type="file" accept="image/*" multiple required></label>
   <button class="button button-red" type="submit">UPLOAD PHOTOS</button>
 </form>
+         <div class="admin-card"><h3>MANAGE GALLERY PHOTOS</h3><p class="small-note">Remove an individual photo from the public gallery.</p><div id="gallery-admin-list" class="gallery-admin-list"></div></div>
         </div>
         <div class="admin-panel hidden" id="event-panel"><div class="panel-heading"><h3>RACE MEETING MANAGEMENT</h3><button class="text-button" data-admin-close>CLOSE ×</button></div>
-          <form class="admin-card" id="event-form"><h3>ADD RACE MEETING</h3><label>Meeting name<input name="name" required placeholder="e.g. Summer Showdown"></label><div class="form-row"><label>Date<input name="date" type="date" required></label><label>Venue<input name="venue" required placeholder="Circuit"></label></div><button class="button button-red">ADD TO CALENDAR</button></form>
+          <form class="admin-card" id="event-form"><h3>ADD FIXTURE</h3><label>Formula<select name="formula" required><option value="">Choose a formula…</option><option>National Bangers</option><option>ProStocks</option><option>Stockrods</option><option>Saloon Stockcars</option></select></label><label>Fixture / meeting name<input name="name" required placeholder="e.g. National Hot Rods WQR 5"></label><div class="form-row"><label>Date<input name="date" type="date" required></label><label>Start time<input name="time" type="time"></label></div><label>Venue<input name="venue" required placeholder="e.g. Ballymena"></label><label>Information / race details<textarea name="description" rows="3" placeholder="Classes racing, championship details, sponsors…"></textarea></label><button class="button button-red">ADD FIXTURE</button></form>
         </div>
         <div class="admin-panel hidden" id="result-panel"><div class="panel-heading"><h3>RACE RESULTS</h3><button class="text-button" data-admin-close>CLOSE ×</button></div>
           <form class="admin-card" id="result-form">
@@ -221,7 +229,7 @@
           <form class="admin-card" id="news-form"><h3>PUBLISH A NEWS UPDATE</h3><label>Headline<input name="title" required placeholder="e.g. Championship battle heats up"></label><label>Update<textarea name="body" rows="4" required placeholder="Write your league update…"></textarea></label><button class="button button-red">PUBLISH NEWS</button></form>
         </div>
         <div class="admin-panel hidden" id="reports-panel"><div class="panel-heading"><h3>MEETING WRITE-UPS</h3><button class="text-button" data-admin-close>CLOSE ×</button></div><form class="admin-card" id="report-form"><h3>PUBLISH A MEETING REPORT</h3><label>Meeting<select id="report-meeting" required></select></label><label>Headline<input name="title" required></label><label>Race report<textarea name="body" rows="8" required></textarea></label><button class="button button-red">PUBLISH REPORT</button></form></div>
-        <div class="admin-panel hidden" id="honour-panel"><div class="panel-heading"><h3>ROLL OF HONOUR EDITOR</h3><button class="text-button" data-admin-close>CLOSE ×</button></div><form class="admin-card" id="honour-form"><h3>ADD A CHAMPION / ACHIEVEMENT</h3><label>Formula<select name="formula"><option>National Bangers</option><option>ProStocks</option><option>Stockrods</option><option>Saloon Stockcars</option></select></label><div class="form-row"><label>Season / year<input name="year" required placeholder="2026"></label><label>Champion / recipient<input name="name" required></label></div><label>Achievement / notes<input name="achievement" placeholder="Overall Champion"></label><button class="button button-red">ADD TO ROLL OF HONOUR</button></form></div>
+        <div class="admin-panel hidden" id="honour-panel"><div class="panel-heading"><h3>ROLL OF HONOUR EDITOR</h3><button class="text-button" data-admin-close>CLOSE ×</button></div><form class="admin-card" id="honour-form"><h3>ADD A CHAMPION / ACHIEVEMENT</h3><label>Formula<select name="formula"><option>National Bangers</option><option>ProStocks</option><option>Stockrods</option><option>Saloon Stockcars</option></select></label><div class="form-row"><label>Season / year<input name="year" required placeholder="2026"></label><label>Champion / recipient<input name="name" required></label></div><label>Achievement / notes<input name="achievement" placeholder="Overall Champion"></label><label>Championship trophy / roof image<input name="trophyImage" type="file" accept="image/*"><small class="small-note">Optional image shown with this Roll of Honour entry.</small></label><button class="button button-red">ADD TO ROLL OF HONOUR</button></form></div>
         <div class="admin-panel hidden" id="links-panel"><div class="panel-heading"><h3>POINTS & SOCIAL LINKS</h3><button class="text-button" data-admin-close>CLOSE ×</button></div><form class="admin-card" id="links-form"><h3>GOOGLE SHEETS POINTS LINK</h3><label>Published Google Sheets URL<input name="sheet" type="url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pubhtml"></label><h3>SOCIAL MEDIA</h3><label>Facebook URL<input name="facebook" type="url" placeholder="https://facebook.com/..."></label><label>Instagram URL<input name="instagram" type="url" placeholder="https://instagram.com/..."></label><label>YouTube URL<input name="youtube" type="url" placeholder="https://youtube.com/..."></label><label>TikTok URL<input name="tiktok" type="url" placeholder="https://tiktok.com/@..."></label><button class="button button-red">SAVE LINKS</button><p class="small-note">These settings currently save in this browser. Shared admin settings need a database migration before launch.</p></form></div>
         <div class="admin-panel hidden" id="customise-panel"><div class="panel-heading"><h3>WEBSITE CUSTOMISER</h3><button class="text-button" data-admin-close>CLOSE ×</button></div>
           <div class="customiser-grid">
